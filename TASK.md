@@ -117,10 +117,10 @@ Pendant la tâche :
 **Objectif :** connaître précisément l'état initial du projet et éviter de recréer ou d'écraser des éléments existants.
 
 **Critères d'acceptation :**
-- [ ] L'arborescence existante a été examinée.
-- [ ] Le point d'entrée existant est identifié ou son absence est constatée.
-- [ ] Les fichiers et dépendances déjà présents sont recensés.
-- [ ] Les éventuels écarts avec l'architecture cible sont signalés.
+- [x] L'arborescence existante a été examinée.
+- [x] Le point d'entrée existant est identifié ou son absence est constatée.
+- [x] Les fichiers et dépendances déjà présents sont recensés.
+- [x] Les éventuels écarts avec l'architecture cible sont signalés.
 
 ### T01-002 — Initialiser le dépôt Git et les règles d'exclusion
 
@@ -137,10 +137,10 @@ Pendant la tâche :
 **Objectif :** assurer un suivi propre du code source et éviter de versionner les fichiers générés ou sensibles.
 
 **Critères d'acceptation :**
-- [ ] Le dépôt Git est opérationnel.
-- [ ] `.gitignore` couvre les fichiers générés par Python et les outils du projet.
-- [ ] Les fichiers importants du projet restent suivis par Git.
-- [ ] Aucun secret ou jeu de données réel n'est ajouté au dépôt.
+- [x] Le dépôt Git est opérationnel.
+- [x] `.gitignore` couvre les fichiers générés par Python et les outils du projet.
+- [x] Les fichiers importants du projet restent suivis par Git.
+- [x] Aucun secret ou jeu de données réel n'est ajouté au dépôt.
 
 ### T01-003 — Créer l'environnement Python du projet
 
@@ -156,10 +156,10 @@ Pendant la tâche :
 **Objectif :** isoler les dépendances du projet et rendre l'environnement reproductible.
 
 **Critères d'acceptation :**
-- [ ] L'environnement virtuel peut être créé.
-- [ ] L'environnement peut être activé sous Linux.
-- [ ] La procédure Windows est documentée.
-- [ ] La version Python retenue est documentée et compatible avec les bibliothèques.
+- [x] L'environnement virtuel peut être créé.
+- [x] L'environnement peut être activé sous Linux.
+- [x] La procédure Windows est documentée.
+- [x] La version Python retenue est documentée et compatible avec les bibliothèques.
 
 ### T01-004 — Définir et installer les dépendances initiales
 
@@ -180,10 +180,10 @@ Ajouter uniquement les dépendances nécessaires au socle initial. Fixer ou enca
 **Objectif :** disposer d'un ensemble de dépendances explicite et réinstallable.
 
 **Critères d'acceptation :**
-- [ ] Le fichier de dépendances est présent.
-- [ ] Les bibliothèques nécessaires sont installables dans `.venv`.
-- [ ] Les versions retenues sont compatibles entre elles.
-- [ ] Une installation depuis le fichier de dépendances fonctionne dans un environnement propre.
+- [x] Le fichier de dépendances est présent.
+- [x] Les bibliothèques nécessaires sont installables dans `.venv`.
+- [x] Les versions retenues sont compatibles entre elles.
+- [x] Une installation depuis le fichier de dépendances fonctionne dans un environnement propre.
 
 ### T01-005 — Définir l'arborescence et les responsabilités des modules
 
@@ -208,10 +208,10 @@ L'agent doit proposer l'arborescence avant de la créer si plusieurs organisatio
 **Objectif :** fournir une organisation claire qui puisse évoluer avec les fonctionnalités.
 
 **Critères d'acceptation :**
-- [ ] L'arborescence est définie et cohérente.
-- [ ] Chaque dossier possède une responsabilité claire.
-- [ ] Les dépendances entre couches respectent l'architecture.
-- [ ] Les tests sont séparés du code applicatif.
+- [x] L'arborescence est définie et cohérente.
+- [x] Chaque dossier possède une responsabilité claire.
+- [x] Les dépendances entre couches respectent l'architecture.
+- [x] Les tests sont séparés du code applicatif.
 
 ### T01-006 — Mettre en place la configuration et le démarrage de l'application
 
@@ -228,10 +228,10 @@ L'agent doit proposer l'arborescence avant de la créer si plusieurs organisatio
 **Objectif :** disposer d'un démarrage stable, indépendant de l'implémentation des futures fonctionnalités.
 
 **Critères d'acceptation :**
-- [ ] L'application démarre depuis son point d'entrée.
-- [ ] L'initialisation PyQt6 est centralisée.
-- [ ] La configuration n'est pas dispersée dans les composants.
-- [ ] Une erreur de démarrage est signalée sans être masquée.
+- [x] L'application démarre depuis son point d'entrée.
+- [x] L'initialisation PyQt6 est centralisée.
+- [x] La configuration n'est pas dispersée dans les composants.
+- [x] Une erreur de démarrage est signalée sans être masquée.
 
 ### T01-007 — Préparer le socle SQLite et SQLAlchemy
 
@@ -248,10 +248,10 @@ L'agent doit proposer l'arborescence avant de la créer si plusieurs organisatio
 **Objectif :** établir une connexion fiable à la base locale et préparer la persistance des futures fonctionnalités.
 
 **Critères d'acceptation :**
-- [ ] SQLAlchemy se connecte à une base SQLite locale.
-- [ ] Les sessions sont créées et libérées correctement.
-- [ ] L'initialisation ne détruit pas une base existante.
-- [ ] Le chemin de stockage peut être adapté à l'environnement.
+- [x] SQLAlchemy se connecte à une base SQLite locale.
+- [x] Les sessions sont créées et libérées correctement.
+- [x] L'initialisation ne détruit pas une base existante.
+- [x] Le chemin de stockage peut être adapté à l'environnement.
 
 ### T01-008 — Vérifier le socle par un premier test automatisé
 
@@ -266,10 +266,10 @@ L'agent doit proposer l'arborescence avant de la créer si plusieurs organisatio
 **Objectif :** s'assurer que l'environnement, le démarrage technique et l'accès aux données sont testables.
 
 **Critères d'acceptation :**
-- [ ] pytest peut être exécuté.
-- [ ] Le test du socle passe.
-- [ ] Les tests utilisent une base isolée.
-- [ ] La base de développement n'est pas affectée par les tests.
+- [x] pytest peut être exécuté.
+- [x] Le test du socle passe.
+- [x] Les tests utilisent une base isolée.
+- [x] La base de développement n'est pas affectée par les tests.
 
 ---
 
@@ -1714,7 +1714,7 @@ Documenter :
 
 | Sprint | Intitulé | Branche | État |
 |---|---|---|---|
-| 01 | Initialisation et socle technique | `sprint/01-initialisation` | À faire |
+| 01 | Initialisation et socle technique | `sprint/01-initialisation` | **Terminé** |
 | 02 | Authentification | `sprint/02-authentification` | À faire |
 | 03 | Gestion des branches | `sprint/03-branches` | À faire |
 | 04 | Gestion des machines | `sprint/04-machines` | À faire |
