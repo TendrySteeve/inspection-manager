@@ -292,10 +292,10 @@ L'agent doit proposer l'arborescence avant de la créer si plusieurs organisatio
 **Objectif :** disposer d'un modèle utilisateur cohérent et limité au besoin initial.
 
 **Critères d'acceptation :**
-- [ ] Le modèle utilisateur est documenté.
-- [ ] Les contraintes de données sont définies.
-- [ ] Les règles non spécifiées sont signalées au lieu d'être inventées.
-- [ ] Le modèle est intégré à SQLAlchemy.
+- [x] Le modèle utilisateur est documenté.
+- [x] Les contraintes de données sont définies.
+- [x] Les règles non spécifiées sont signalées au lieu d'être inventées.
+- [x] Le modèle est intégré à SQLAlchemy.
 
 ### T02-002 — Implémenter le hachage sécurisé des mots de passe
 
@@ -311,10 +311,10 @@ L'agent doit proposer l'arborescence avant de la créer si plusieurs organisatio
 **Objectif :** protéger les identifiants même en cas d'accès non autorisé au fichier de base.
 
 **Critères d'acceptation :**
-- [ ] Le mot de passe n'est jamais stocké en clair.
-- [ ] La vérification d'un mot de passe valide fonctionne.
-- [ ] Un mot de passe incorrect est rejeté.
-- [ ] Les tests couvrent la création et la vérification du hachage.
+- [x] Le mot de passe n'est jamais stocké en clair.
+- [x] La vérification d'un mot de passe valide fonctionne.
+- [x] Un mot de passe incorrect est rejeté.
+- [x] Les tests couvrent la création et la vérification du hachage.
 
 ### T02-003 — Détecter la première installation et initialiser l'administrateur
 
