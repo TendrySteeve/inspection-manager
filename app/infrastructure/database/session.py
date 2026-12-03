@@ -21,7 +21,13 @@ def get_db_manager() -> DatabaseManager:
 
 
 def init_database() -> None:
-    """Initialise la base de données (crée les tables si nécessaire)."""
+    """Initialise la base de données (crée les tables si nécessaire).
+
+    Importe les modèles pour qu'ils soient enregistrés dans Base.metadata
+    avant la création des tables.
+    """
+    # Import des modèles pour enregistrer les tables
+    from app.infrastructure.database import models  # noqa: F401
     manager = get_db_manager()
     manager.create_all()
 
