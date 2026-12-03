@@ -419,10 +419,10 @@ Ajouter des tests couvrant notamment :
 **Objectif :** représenter une branche de manière cohérente dans la base de données.
 
 **Critères d'acceptation :**
-- [ ] Le modèle Branche est défini.
-- [ ] Les champs et contraintes sont documentés.
-- [ ] La relation avec Machine est prévue.
-- [ ] Les tests du modèle sont présents.
+- [x] Le modèle Branche est défini.
+- [x] Les champs et contraintes sont documentés.
+- [x] La relation avec Machine est prévue (FK dans modèle Machine à venir).
+- [x] Les tests du modèle sont présents.
 
 ### T03-002 — Implémenter l'accès aux données des branches
 
@@ -438,10 +438,10 @@ Ajouter des tests couvrant notamment :
 **Objectif :** fournir un accès aux branches réutilisable par les services.
 
 **Critères d'acceptation :**
-- [ ] Les opérations nécessaires sont disponibles.
-- [ ] Les erreurs de persistance sont gérées.
-- [ ] La couche d'accès aux données est indépendante de l'interface.
-- [ ] Les tests de repository passent.
+- [x] Les opérations nécessaires sont disponibles (create, get_by_id, get_by_nom, get_all, update, delete, count).
+- [x] Les erreurs de persistance sont gérées (unicité, FK).
+- [x] La couche d'accès aux données est indépendante de l'interface.
+- [x] Les tests de repository passent (13 tests).
 
 ### T03-003 — Implémenter le service de gestion des branches
 
@@ -456,10 +456,10 @@ Ajouter des tests couvrant notamment :
 **Objectif :** centraliser le comportement métier de la gestion des branches.
 
 **Critères d'acceptation :**
-- [ ] Le service expose les opérations nécessaires.
-- [ ] Les validations sont centralisées.
-- [ ] Les erreurs sont explicites.
-- [ ] Les tests unitaires du service passent.
+- [x] Le service expose les opérations nécessaires (create, get, list, update, delete).
+- [x] Les validations sont centralisées (validate_branche_nom).
+- [x] Les erreurs sont explicites (exceptions métier).
+- [x] Les tests unitaires du service passent (16 tests).
 
 ### T03-004 — Développer l'écran de liste des branches
 
