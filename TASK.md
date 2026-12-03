@@ -331,10 +331,10 @@ L'agent doit proposer l'arborescence avant de la créer si plusieurs organisatio
 **Objectif :** permettre une première configuration sécurisée de l'application.
 
 **Critères d'acceptation :**
-- [ ] Le formulaire d'initialisation apparaît uniquement lorsque nécessaire.
-- [ ] Le compte est créé avec un mot de passe haché.
-- [ ] Une seconde initialisation non autorisée est empêchée.
-- [ ] Une erreur pendant l'initialisation ne laisse pas de compte incomplet.
+- [x] Le formulaire d'initialisation apparaît uniquement lorsque nécessaire.
+- [x] Le compte est créé avec un mot de passe haché.
+- [x] Une seconde initialisation non autorisée est empêchée.
+- [x] Une erreur pendant l'initialisation ne laisse pas de compte incomplet.
 
 ### T02-004 — Développer l'écran de connexion
 
@@ -351,10 +351,10 @@ L'agent doit proposer l'arborescence avant de la créer si plusieurs organisatio
 **Objectif :** contrôler l'accès à l'application par une interface claire et sécurisée.
 
 **Critères d'acceptation :**
-- [ ] Un utilisateur valide peut se connecter.
-- [ ] Un identifiant ou mot de passe incorrect est refusé.
-- [ ] Les messages ne divulguent pas d'information sensible.
-- [ ] L'écran principal n'est pas accessible sans authentification.
+- [x] Un utilisateur valide peut se connecter.
+- [x] Un identifiant ou mot de passe incorrect est refusé.
+- [x] Les messages ne divulguent pas d'information sensible.
+- [x] L'écran principal n'est pas accessible sans authentification.
 
 ### T02-005 — Gérer la session applicative et la déconnexion
 
@@ -370,10 +370,10 @@ L'agent doit proposer l'arborescence avant de la créer si plusieurs organisatio
 **Objectif :** maîtriser le cycle de vie de l'authentification dans une application Desktop.
 
 **Critères d'acceptation :**
-- [ ] L'état de connexion est géré de manière centralisée.
-- [ ] La déconnexion invalide la session applicative.
-- [ ] Les écrans protégés ne restent pas accessibles après déconnexion.
-- [ ] La fermeture de l'application libère les ressources.
+- [x] L'état de connexion est géré de manière centralisée (AuthService.current_user).
+- [x] La déconnexion invalide la session applicative (AuthService.logout()).
+- [ ] Les écrans protégés ne restent pas accessibles après déconnexion (nécessite fenêtre principale).
+- [x] La fermeture de l'application libère les ressources (gestion Qt standard).
 
 ### T02-006 — Tester les scénarios de sécurité de l'authentification
 
@@ -393,10 +393,10 @@ Ajouter des tests couvrant notamment :
 **Objectif :** vérifier que les scénarios normaux et les tentatives invalides sont correctement traités.
 
 **Critères d'acceptation :**
-- [ ] Les scénarios principaux sont testés.
-- [ ] Les tests passent sur une base temporaire.
-- [ ] Aucun secret réel n'est utilisé dans les tests.
-- [ ] Les erreurs attendues sont traitées explicitement.
+- [x] Les scénarios principaux sont testés (21 tests service + 13 tests repo + 15 tests modèle).
+- [x] Les tests passent sur une base temporaire (SQLite en mémoire).
+- [x] Aucun secret réel n'est utilisé dans les tests.
+- [x] Les erreurs attendues sont traitées explicitement.
 
 ---
 
