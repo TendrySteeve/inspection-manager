@@ -21,7 +21,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, QAbstractTableModel, QModelIndex, QSortFilterProxyModel
 from PyQt6.QtGui import QFont, QAction
 
-from app.application.services import InspectionService, BrancheService, MachineService
+from app.application.services import InspectionService, BrancheService, MachineService, ExportService
 from app.application.dto.inspection_dto import InspectionListResponse
 from app.domain.exceptions.inspection import (
     InspectionNotFoundError,
@@ -30,6 +30,8 @@ from app.domain.exceptions.inspection import (
 )
 from app.domain.entities.inspection import CriticiteLevel
 from app.infrastructure.database.session import get_session
+from PyQt6.QtWidgets import QFileDialog
+from PyQt6.QtWidgets import QApplication
 
 
 logger = logging.getLogger(__name__)
@@ -304,6 +306,11 @@ class InspectionListWindow(QDialog):
         bottom_layout = QHBoxLayout()
         bottom_layout.addStretch()
 
+        self.export_button = QPushButton("📥 Exporter Excel")
+        self.export_button.setObjectName("secondaryButton")
+        self.export_button.setMinimumWidth(140)
+        bottom_layout.addWidget(self.export_button)
+
         self.refresh_button = QPushButton("Actualiser")
         self.refresh_button.setObjectName("secondaryButton")
         self.refresh_button.setMinimumWidth(100)
@@ -327,9 +334,11 @@ class InspectionListWindow(QDialog):
         self.edit_action = QAction("Modifier", self)
         self.delete_action = QAction("Supprimer", self)
         self.detail_action = QAction("Voir le détail", self)
+        self.export_action = QAction("📥 Exporter la sélection", self)
         self.table_view.addAction(self.edit_action)
         self.table_view.addAction(self.delete_action)
         self.table_view.addAction(self.detail_action)
+        self.table_view.addAction(self.export_action)
 
     def _load_machines(self) -> None:
         """Charge la liste des machines dans la combobox."""
@@ -363,9 +372,11 @@ class InspectionListWindow(QDialog):
         self.refresh_button.clicked.connect(self._load_inspections)
         self.close_button.clicked.connect(self.accept)
         self.detail_button.clicked.connect(self._on_detail_clicked)
+        self.export_button.clicked.connect(self._on_export_clicked)
         self.edit_action.triggered.connect(self._on_edit_clicked)
         self.delete_action.triggered.connect(self._on_delete_clicked)
         self.detail_action.triggered.connect(self._on_detail_clicked)
+        self.export_action.triggered.connect(self._on_export_clicked)
         self.table_view.doubleClicked.connect(self._on_detail_clicked)
         self.table_view.selectionModel().selectionChanged.connect(self._on_selection_changed)
         self.reset_filters_button.clicked.connect(self._reset_filters)
@@ -543,3 +554,73 @@ class InspectionListWindow(QDialog):
                     "Erreur",
                     f"Erreur lors de la suppression :\n{error_msg}"
                 )
+
+    def _on_export_clicked(self) -> None:
+        """Exporte les inspections filtrées vers Excel."""
+        # Boîte de dialogue pour choisir le fichier
+        file_dialog = QFileDialog(self)
+        file_dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave)
+        file_dialog.setNameFilter("Fichiers Excel (*.xlsx)")
+        file_dialog.setDefaultSuffix("xlsx")
+
+        # Nom de fichier suggéré avec date
+        from datetime import date
+        today = date.today().strftime("%Y%m%d")
+        if self._machine_id and self._machine_nom:
+            suggested_name = f"inspections_{self._machine_nom}_{today}.xlsx"
+        else:
+            suggested_name = f"inspections_{today}.xlsx"
+        file_dialog.selectFile(suggested_name)
+
+        if file_dialog.exec() != QFileDialog.DialogCode.Accepted:
+            return
+
+        file_path = file_dialog.selectedFiles()[0]
+
+        # Récupérer les filtres actuels
+        filters = self._get_current_filters()
+
+        # Désactiver le bouton pendant l'export
+        self.export_button.setEnabled(False)
+        self.export_button.setText("⏳ Export...")
+        QApplication.processEvents()
+
+        try:
+            # Créer le service d'export
+            export_service = ExportService(self._inspection_service)
+
+            # Lancer l'export
+            result = export_service.export_inspections(
+                file_path=file_path,
+                machine_id=filters.get("machine_id"),
+                branche_id=filters.get("branche_id"),
+                date_debut=filters.get("date_debut"),
+                date_fin=filters.get("date_fin"),
+                criticite=filters.get("criticite"),
+                include_filters_info=True
+            )
+
+            if result['success']:
+                QMessageBox.information(
+                    self,
+                    "Export réussi",
+                    f"{result['message']}\n\nFichier : {file_path}"
+                )
+                logger.info("Export Excel depuis l'interface", extra={"file_path": file_path, "count": result['count']})
+            else:
+                QMessageBox.critical(
+                    self,
+                    "Erreur d'export",
+                    result['message']
+                )
+
+        except Exception as e:
+            logger.exception("Erreur lors de l'export Excel")
+            QMessageBox.critical(
+                self,
+                "Erreur",
+                f"Une erreur inattendue est survenue lors de l'export :\n{str(e)}"
+            )
+        finally:
+            self.export_button.setEnabled(True)
+            self.export_button.setText("📥 Exporter Excel")
