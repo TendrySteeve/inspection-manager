@@ -19,6 +19,14 @@ from app.application.dto.machine_dto import (
     MachineResponse,
     MachineListResponse,
 )
+from app.application.dto.inspection_dto import (
+    AnomalieDTO,
+    InspectionCreateRequest,
+    InspectionUpdateRequest,
+    AnomalieResponse,
+    InspectionResponse,
+    InspectionListResponse,
+)
 
 __all__ = [
     "LoginRequest",
@@ -34,4 +42,10 @@ __all__ = [
     "MachineUpdateRequest",
     "MachineResponse",
     "MachineListResponse",
+    "AnomalieDTO",
+    "InspectionCreateRequest",
+    "InspectionUpdateRequest",
+    "AnomalieResponse",
+    "InspectionResponse",
+    "InspectionListResponse",
 ]

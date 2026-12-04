@@ -24,6 +24,19 @@ from app.domain.exceptions.machine import (
     InvalidBrancheReferenceError,
     MachineHasInspectionsError,
 )
+from app.domain.exceptions.inspection import (
+    InspectionError,
+    InspectionNotFoundError,
+    InspectionAlreadyExistsError,
+    InvalidInspectionDataError,
+    InvalidInspectionDateError,
+    InvalidTempsEstimeError,
+    MachineBrancheMismatchError,
+    AnomalieError,
+    AnomalieNotFoundError,
+    InvalidAnomalieDataError,
+    InvalidCriticiteError,
+)
 
 __all__ = [
     "AuthError",
@@ -44,4 +57,15 @@ __all__ = [
     "InvalidMachineNameError",
     "InvalidBrancheReferenceError",
     "MachineHasInspectionsError",
+    "InspectionError",
+    "InspectionNotFoundError",
+    "InspectionAlreadyExistsError",
+    "InvalidInspectionDataError",
+    "InvalidInspectionDateError",
+    "InvalidTempsEstimeError",
+    "MachineBrancheMismatchError",
+    "AnomalieError",
+    "AnomalieNotFoundError",
+    "InvalidAnomalieDataError",
+    "InvalidCriticiteError",
 ]

@@ -2,7 +2,7 @@
 
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Index
 from sqlalchemy.sql import func
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, Mapped
 from app.infrastructure.database.base import Base
 
 
@@ -20,15 +20,16 @@ class MachineModel(Base):
 
     __tablename__ = "machines"
 
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    nom = Column(String(100), nullable=False)
-    branche_id = Column(Integer, ForeignKey("branches.id", ondelete="RESTRICT"), nullable=False, index=True)
-    numero_serie = Column(String(50), nullable=True)
-    modele = Column(String(100), nullable=True)
-    created_at = Column(DateTime, nullable=False, server_default=func.now())
+    id: Mapped[int] = Column(Integer, primary_key=True, autoincrement=True)
+    nom: Mapped[str] = Column(String(100), nullable=False)
+    branche_id: Mapped[int] = Column(Integer, ForeignKey("branches.id", ondelete="RESTRICT"), nullable=False, index=True)
+    numero_serie: Mapped[str | None] = Column(String(50), nullable=True)
+    modele: Mapped[str | None] = Column(String(100), nullable=True)
+    created_at: Mapped[DateTime] = Column(DateTime, nullable=False, server_default=func.now())
 
-    # Relation vers la branche (pour navigation ORM)
-    branche = relationship("BrancheModel", backref="machines")
+    # Relations
+    branche: Mapped["BrancheModel"] = relationship("BrancheModel", back_populates="machines", lazy="selectin")
+    inspections: Mapped[list["InspectionModel"]] = relationship("InspectionModel", back_populates="machine", lazy="dynamic")
 
     # Contrainte d'unicité : nom unique par branche
     __table_args__ = (
