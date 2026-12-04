@@ -13,6 +13,12 @@ from app.application.dto.branche_dto import (
     BrancheResponse,
     BrancheListResponse,
 )
+from app.application.dto.machine_dto import (
+    MachineCreateRequest,
+    MachineUpdateRequest,
+    MachineResponse,
+    MachineListResponse,
+)
 
 __all__ = [
     "LoginRequest",
@@ -24,4 +30,8 @@ __all__ = [
     "BrancheUpdateRequest",
     "BrancheResponse",
     "BrancheListResponse",
+    "MachineCreateRequest",
+    "MachineUpdateRequest",
+    "MachineResponse",
+    "MachineListResponse",
 ]
