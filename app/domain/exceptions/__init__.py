@@ -16,6 +16,14 @@ from app.domain.exceptions.branche import (
     InvalidBrancheNameError,
     BrancheHasMachinesError,
 )
+from app.domain.exceptions.machine import (
+    MachineError,
+    MachineNotFoundError,
+    MachineAlreadyExistsError,
+    InvalidMachineNameError,
+    InvalidBrancheReferenceError,
+    MachineHasInspectionsError,
+)
 
 __all__ = [
     "AuthError",
@@ -30,4 +38,10 @@ __all__ = [
     "BrancheAlreadyExistsError",
     "InvalidBrancheNameError",
     "BrancheHasMachinesError",
+    "MachineError",
+    "MachineNotFoundError",
+    "MachineAlreadyExistsError",
+    "InvalidMachineNameError",
+    "InvalidBrancheReferenceError",
+    "MachineHasInspectionsError",
 ]
