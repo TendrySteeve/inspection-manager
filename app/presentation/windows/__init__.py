@@ -9,6 +9,8 @@ from app.presentation.windows.machine_form_dialog import MachineFormDialog
 from app.presentation.windows.inspection_list_window import InspectionListWindow
 from app.presentation.windows.inspection_form_dialog import InspectionFormDialog
 from app.presentation.windows.inspection_detail_dialog import InspectionDetailDialog
+from app.presentation.windows.main_window import MainWindow
+from app.presentation.windows.dashboard_window import DashboardWindow
 
 __all__ = [
     "InitAdminWindow",
@@ -20,4 +22,6 @@ __all__ = [
     "InspectionListWindow",
     "InspectionFormDialog",
     "InspectionDetailDialog",
+    "MainWindow",
+    "DashboardWindow",
 ]
