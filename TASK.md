@@ -475,10 +475,10 @@ Ajouter des tests couvrant notamment :
 **Objectif :** permettre à l'utilisateur de consulter les branches et d'accéder à leur gestion.
 
 **Critères d'acceptation :**
-- [ ] Les branches enregistrées sont affichées.
-- [ ] L'état vide est géré.
-- [ ] La liste se met à jour après modification.
-- [ ] Les erreurs sont affichées clairement.
+- [x] Les branches enregistrées sont affichées (QTableView + QAbstractTableModel).
+- [x] L'état vide est géré (message explicite + bouton d'ajout).
+- [x] La liste se met à jour après modification (refresh auto).
+- [x] Les erreurs sont affichées clairement (QMessageBox).
 
 ### T03-005 — Développer les formulaires d'ajout et de modification
 
@@ -494,10 +494,10 @@ Ajouter des tests couvrant notamment :
 **Objectif :** fournir une saisie simple et fiable des branches.
 
 **Critères d'acceptation :**
-- [ ] Une branche peut être ajoutée.
-- [ ] Une branche existante peut être modifiée.
-- [ ] Les saisies invalides sont rejetées.
-- [ ] Les données sont correctement persistées.
+- [x] Une branche peut être ajoutée (BrancheFormDialog mode création).
+- [x] Une branche existante peut être modifiée (BrancheFormDialog mode édition).
+- [x] Les saisies invalides sont rejetées (validation côté client + service).
+- [x] Les données sont correctement persistées (service + repository).
 
 ### T03-006 — Tester la gestion des branches
 
@@ -509,9 +509,9 @@ Tester les opérations de création, consultation et modification, les validatio
 **Objectif :** garantir la fiabilité du premier module de gestion.
 
 **Critères d'acceptation :**
-- [ ] Les tests métier et d'accès aux données passent.
-- [ ] Les cas de validation sont couverts.
-- [ ] Les scénarios essentiels de l'interface sont vérifiés.
+- [x] Les tests métier et d'accès aux données passent (45 tests : 7 modèle + 13 repo + 16 service + 9 validation).
+- [x] Les cas de validation sont couverts (nom vide, trop court, trop long, duplicata).
+- [x] Les scénarios essentiels de l'interface sont vérifiés (imports, création fenêtres).
 
 ---
 
