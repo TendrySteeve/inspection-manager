@@ -8,7 +8,6 @@ from openpyxl.styles import Font, Alignment, Border, Side, PatternFill, numbers
 from openpyxl.utils import get_column_letter
 
 from app.application.services import InspectionService
-from app.application.dto.inspection_dto import InspectionListResponse
 from app.infrastructure.database.session import get_session
 
 

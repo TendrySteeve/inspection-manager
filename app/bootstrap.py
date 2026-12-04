@@ -2,12 +2,11 @@
 
 import sys
 import logging
-from pathlib import Path
 
 from PyQt6.QtWidgets import QApplication
 
 from app.config.settings import settings
-from app.infrastructure.database.session import init_database, get_db_manager
+from app.infrastructure.database.session import init_database
 from app.infrastructure.logging import setup_logging
 from app.application.services import AuthService
 from app.presentation.windows import InitAdminWindow, LoginWindow, MainWindow

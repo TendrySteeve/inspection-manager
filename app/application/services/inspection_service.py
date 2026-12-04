@@ -1,9 +1,8 @@
 """Service de gestion des inspections et anomalies."""
 
-from contextlib import contextmanager
-from typing import Callable, ContextManager, Optional, List
+from typing import Callable, ContextManager, Optional
 from sqlalchemy.orm import Session
-from datetime import date, time, datetime
+from datetime import date, datetime
 
 from app.infrastructure.database.session import get_session as default_get_session
 from app.application.services import BrancheService, MachineService
@@ -15,22 +14,15 @@ from app.application.dto.inspection_dto import (
     InspectionResponse,
     InspectionListResponse,
 )
-from app.application.dto.branche_dto import BrancheResponse
-from app.application.dto.machine_dto import MachineResponse
 from app.domain.exceptions.inspection import (
     InspectionNotFoundError,
-    InspectionAlreadyExistsError,
-    InvalidInspectionDataError,
-    InvalidInspectionDateError,
-    InvalidTempsEstimeError,
     MachineBrancheMismatchError,
-    AnomalieNotFoundError,
-    InvalidAnomalieDataError,
     InvalidCriticiteError,
+    InvalidInspectionDateError,
 )
 from app.domain.exceptions.branche import BrancheNotFoundError
-from app.domain.exceptions.machine import MachineNotFoundError, InvalidBrancheReferenceError
-from app.infrastructure.database.repositories import InspectionRepository, BrancheRepository, MachineRepository
+from app.domain.exceptions.machine import MachineNotFoundError
+from app.infrastructure.database.repositories import InspectionRepository
 from app.domain.entities.inspection import Inspection, CriticiteLevel
 from app.domain.entities.anomalie import Anomalie
 

@@ -2,7 +2,6 @@
 
 from sqlalchemy.orm import Session
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
 
 from app.infrastructure.database.models import BrancheModel
 from app.domain.entities.branche import Branche

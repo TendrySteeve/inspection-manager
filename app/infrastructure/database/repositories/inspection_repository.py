@@ -1,10 +1,10 @@
 """Repository pour les inspections et anomalies."""
 
 from contextlib import contextmanager
-from datetime import date, time, datetime
+from datetime import date, datetime
 from typing import Optional, List
 from sqlalchemy.orm import Session, joinedload
-from sqlalchemy import func, or_, and_
+from sqlalchemy import func
 
 from app.infrastructure.database.models import InspectionModel, AnomalieModel, MachineModel, BrancheModel
 from app.domain.entities.inspection import Inspection, CriticiteLevel
@@ -13,6 +13,8 @@ from app.domain.exceptions.inspection import (
     InspectionNotFoundError,
     InspectionAlreadyExistsError,
     InvalidCriticiteError,
+    AnomalieNotFoundError,
+    MachineBrancheMismatchError,
 )
 from app.domain.exceptions.machine import InvalidBrancheReferenceError
 from app.domain.exceptions.branche import BrancheNotFoundError
@@ -84,7 +86,6 @@ class InspectionRepository:
         # Vérifier que la branche existe
         branche = self.session.get(BrancheModel, inspection.branche_id)
         if not branche:
-            from app.domain.exceptions.inspection import MachineBrancheMismatchError
             raise InvalidBrancheReferenceError(f"Branche ID {inspection.branche_id} introuvable")
 
         # Vérifier que la machine existe et appartient à la branche
@@ -92,7 +93,6 @@ class InspectionRepository:
         if not machine:
             raise InvalidBrancheReferenceError(f"Machine ID {inspection.machine_id} introuvable")
         if machine.branche_id != inspection.branche_id:
-            from app.domain.exceptions.inspection import MachineBrancheMismatchError
             raise MachineBrancheMismatchError(
                 f"La machine {inspection.machine_id} n'appartient pas à la branche {inspection.branche_id}"
             )

@@ -1,6 +1,5 @@
 """Service de gestion des machines."""
 
-from contextlib import contextmanager
 from typing import Callable, ContextManager
 from sqlalchemy.orm import Session
 
@@ -11,10 +10,9 @@ from app.application.dto.machine_dto import (
     MachineResponse,
     MachineListResponse,
 )
-from app.application.dto.branche_dto import BrancheResponse
+from app.application.dto.inspection_dto import InspectionListResponse
 from app.domain.exceptions.machine import (
     MachineNotFoundError,
-    MachineAlreadyExistsError,
     InvalidMachineNameError,
     InvalidBrancheReferenceError,
 )
@@ -22,10 +20,6 @@ from app.domain.exceptions.branche import BrancheNotFoundError
 from app.infrastructure.database.repositories import MachineRepository, BrancheRepository
 from app.domain.entities.machine import Machine
 from datetime import datetime
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from app.application.dto.inspection_dto import InspectionListResponse
 
 
 # Type pour une fabrique de session (context manager)
