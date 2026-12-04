@@ -83,8 +83,8 @@ class ExportService:
                 bottom=Side(style='thin')
             )
             data_alignment = Alignment(vertical='center', wrap_text=True)
-            date_style = numbers.FORMAT_DATE_DDMMYYYY
-            time_style = numbers.FORMAT_TIME_HHMM
+            date_style = numbers.FORMAT_DATE_DDMMYY
+            time_style = 'HH:MM'
 
             # Couleurs criticité
             criticite_fills = {
