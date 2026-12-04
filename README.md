@@ -146,3 +146,133 @@ Des fonctionnalités complémentaires, notamment le suivi de la résolution des 
 Le logiciel doit permettre de passer de simples enregistrements d'inspection à une exploitation structurée des données, offrant ainsi une meilleure visibilité sur l'état des équipements, les anomalies constatées et les besoins d'intervention.
 
 L'objectif final est de faciliter le suivi des équipements et de fournir aux responsables des informations pertinentes pour orienter leurs décisions.
+
+---
+
+## 11. Installation et utilisation
+
+### 11.1 Prérequis
+
+- Python 3.11 ou supérieur
+- Git
+
+### 11.2 Installation en mode développement
+
+```bash
+# Cloner le dépôt
+git clone <url-du-depot>
+cd Inspection-manager
+
+# Créer l'environnement virtuel
+python -m venv .venv
+source .venv/bin/activate  # Linux/macOS
+# .venv\Scripts\activate   # Windows
+
+# Installer les dépendances
+pip install -r requirements.txt
+
+# Lancer l'application
+python main.py
+```
+
+### 11.3 Première utilisation
+
+Au premier lancement, l'application détecte qu'aucun compte administrateur n'existe et affiche l'écran d'initialisation :
+
+1. Saisir un nom d'utilisateur (3-50 caractères, alphanumérique + `_` `-`)
+2. Saisir un mot de passe (8-128 caractères, au moins 1 majuscule, 1 minuscule, 1 chiffre)
+3. Confirmer le mot de passe
+4. Valider pour créer le compte administrateur
+
+Une fois initialisé, l'écran de connexion s'affiche à chaque démarrage.
+
+### 11.4 Emplacement des données
+
+La base de données SQLite est stockée dans un répertoire persistant utilisateur :
+
+- **Linux** : `~/.local/share/InspectionManager/inspection_manager.db`
+- **Windows** : `%APPDATA%\InspectionManager\inspection_manager.db`
+
+Ce répertoire est préservé lors des mises à jour de l'application.
+
+### 11.5 Sauvegarde et restauration
+
+Un script de sauvegarde est fourni dans `scripts/backup_db.py` :
+
+```bash
+# Créer une sauvegarde
+python scripts/backup_db.py backup
+
+# Lister les sauvegardes
+python scripts/backup_db.py list
+
+# Restaurer une sauvegarde
+python scripts/backup_db.py restore /chemin/vers/sauvegarde.db
+```
+
+Les sauvegardes sont stockées par défaut dans :
+- **Linux** : `~/.local/share/InspectionManager/backups/`
+- **Windows** : `%APPDATA%\InspectionManager\backups/`
+
+### 11.6 Exportation Excel
+
+Depuis l'historique des inspections, cliquer sur "📥 Exporter Excel" pour générer un fichier `.xlsx` contenant les inspections filtrées avec :
+- Mise en forme conditionnelle selon la criticité
+- Filtres automatiques
+- Ligne d'en-tête gelée
+- Protection contre l'injection de formules
+
+### 11.7 Limites connues
+
+- L'application ne gère qu'un seul compte administrateur (pas de multi-utilisateurs).
+- Les graphiques Matplotlib utilisent le backend 'Agg' (non interactif).
+- Pas de synchronisation réseau ou cloud dans cette version.
+- L'export Excel ne prend pas en charge les images ou graphiques embarqués.
+
+---
+
+## 12. Développement
+
+### 12.1 Structure du projet
+
+```
+Inspection-manager/
+├── app/                    # Code source principal
+│   ├── application/        # Services applicatifs (DTO, Services)
+│   ├── config/             # Configuration
+│   ├── domain/             # Modèles métier (Entités, Exceptions)
+│   ├── infrastructure/     # Accès données, Sécurité, Logging
+│   ├── presentation/       # Interface PyQt6 (Fenêtres, Widgets)
+│   └── integrations/       # Intégrations externes (Charts, Excel)
+├── tests/
+│   ├── unit/               # Tests unitaires (269 tests)
+│   └── integration/        # Tests d'intégration (10 tests)
+├── scripts/                # Scripts utilitaires (backup)
+├── packaging/              # Configuration PyInstaller (futur)
+├── main.py                 # Point d'entrée
+├── requirements.txt        # Dépendances Python
+└── README.md               # Ce fichier
+```
+
+### 12.2 Lancer les tests
+
+```bash
+# Tous les tests
+pytest tests/
+
+# Tests unitaires uniquement
+pytest tests/unit/
+
+# Tests d'intégration uniquement
+pytest tests/integration/
+
+# Avec couverture
+pytest --cov=app tests/
+```
+
+### 12.3 Architecture
+
+L'application suit une architecture en couches stricte :
+1. **Présentation** (PyQt6) → 2. **Services applicatifs** → 3. **Domaine** (Entités, Exceptions) → 4. **Infrastructure** (Repositories, SQLAlchemy) → 5. **SQLite**
+
+Les dépendances ne vont que dans un sens (haut vers bas). Chaque couche est testable indépendamment grâce à l'injection de dépendances via des factories de session.
