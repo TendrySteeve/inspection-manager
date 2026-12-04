@@ -1517,10 +1517,10 @@ Ne documenter que les comportements réellement implémentés.
 **Objectif :** garantir que l'application retrouve ses ressources et conserve ses données après packaging.
 
 **Critères d'acceptation :**
-- [ ] Les ressources sont accessibles en mode développement.
-- [ ] Les ressources sont accessibles dans un package PyInstaller.
-- [ ] La base utilisateur est stockée dans un emplacement permanent.
-- [ ] Les chemins ne dépendent pas du répertoire courant.
+- [x] Les ressources sont accessibles en mode développement.
+- [x] Les ressources sont accessibles dans un package PyInstaller.
+- [x] La base utilisateur est stockée dans un emplacement permanent.
+- [x] Les chemins ne dépendent pas du répertoire courant.
 
 ### T10-003 — Préparer la configuration PyInstaller
 
