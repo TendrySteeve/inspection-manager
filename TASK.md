@@ -1270,10 +1270,10 @@ Tester l'export d'une liste vide, d'une liste complète, d'un résultat filtré,
 **Objectif :** garantir le comportement des règles métier indépendamment de l'interface.
 
 **Critères d'acceptation :**
-- [ ] Les services principaux disposent de tests.
-- [ ] Les cas invalides sont couverts.
-- [ ] Les tests sont reproductibles.
-- [ ] Tous les tests unitaires passent.
+- [x] Les services principaux disposent de tests.
+- [x] Les cas invalides sont couverts.
+- [x] Les tests sont reproductibles.
+- [x] Tous les tests unitaires passent.
 
 ### T09-002 — Compléter les tests d'accès aux données et d'intégrité
 
@@ -1289,10 +1289,10 @@ Tester l'export d'une liste vide, d'une liste complète, d'un résultat filtré,
 **Objectif :** protéger la cohérence des données locales.
 
 **Critères d'acceptation :**
-- [ ] Les relations sont testées.
-- [ ] Les contraintes d'intégrité sont testées.
-- [ ] Les transactions sont vérifiées.
-- [ ] Les tests multi-anomalies passent.
+- [x] Les relations sont testées.
+- [x] Les contraintes d'intégrité sont testées.
+- [x] Les transactions sont vérifiées.
+- [x] Les tests multi-anomalies passent.
 
 ### T09-003 — Vérifier les principaux parcours utilisateur
 
@@ -1317,10 +1317,10 @@ Les tests peuvent combiner tests automatisés et vérifications manuelles docume
 **Objectif :** vérifier que les modules fonctionnent ensemble et pas uniquement isolément.
 
 **Critères d'acceptation :**
-- [ ] Les parcours essentiels sont exécutés.
-- [ ] Les résultats sont consignés.
-- [ ] Les défauts bloquants sont corrigés.
-- [ ] Les fonctionnalités principales restent opérationnelles après correction.
+- [x] Les parcours essentiels sont exécutés.
+- [x] Les résultats sont consignés.
+- [x] Les défauts bloquants sont corrigés.
+- [x] Les fonctionnalités principales restent opérationnelles après correction.
 
 ### T09-004 — Vérifier les erreurs et la réactivité de l'interface
 
@@ -1337,10 +1337,10 @@ Les tests peuvent combiner tests automatisés et vérifications manuelles docume
 **Objectif :** fournir une expérience stable et compréhensible.
 
 **Critères d'acceptation :**
-- [ ] Les erreurs courantes sont gérées.
-- [ ] Les messages destinés à l'utilisateur sont compréhensibles.
-- [ ] Les erreurs techniques ne divulguent pas d'informations sensibles.
-- [ ] Aucun blocage majeur de l'interface n'est constaté.
+- [x] Les erreurs courantes sont gérées.
+- [x] Les messages destinés à l'utilisateur sont compréhensibles.
+- [x] Les erreurs techniques ne divulguent pas d'informations sensibles.
+- [x] Aucun blocage majeur de l'interface n'est constaté.
 
 ### T09-005 — Vérifier la sécurité et la protection des données
 
@@ -1358,11 +1358,11 @@ Les tests peuvent combiner tests automatisés et vérifications manuelles docume
 **Objectif :** réduire les risques de fuite, de corruption ou de suppression involontaire des données.
 
 **Critères d'acceptation :**
-- [ ] Les vérifications de sécurité sont documentées.
-- [ ] Aucun mot de passe en clair n'est stocké.
-- [ ] Aucun secret n'est versionné.
-- [ ] Les exports traitent les contenus textuels non fiables.
-- [ ] Les données locales sont préservées.
+- [x] Les vérifications de sécurité sont documentées.
+- [x] Aucun mot de passe en clair n'est stocké.
+- [x] Aucun secret n'est versionné.
+- [x] Les exports traitent les contenus textuels non fiables.
+- [x] Les données locales sont préservées.
 
 ### T09-006 — Définir et vérifier la stratégie de stockage et de sauvegarde
 
@@ -1378,11 +1378,11 @@ Les tests peuvent combiner tests automatisés et vérifications manuelles docume
 **Objectif :** préserver les données de l'utilisateur pendant l'installation, l'utilisation et les mises à jour.
 
 **Critères d'acceptation :**
-- [ ] Le chemin de stockage permanent est défini.
-- [ ] La base est conservée après fermeture et redémarrage.
-- [ ] La procédure de sauvegarde est documentée.
-- [ ] Une restauration de test a été effectuée.
-- [ ] Une mise à jour ne supprime pas les données utilisateur.
+- [x] Le chemin de stockage permanent est défini.
+- [x] La base est conservée après fermeture et redémarrage.
+- [x] La procédure de sauvegarde est documentée.
+- [x] Une restauration de test a été effectuée.
+- [x] Une mise à jour ne supprime pas les données utilisateur.
 
 ### T09-007 — Préparer les ressources et métadonnées de l'application
 
@@ -1398,10 +1398,10 @@ Les tests peuvent combiner tests automatisés et vérifications manuelles docume
 **Objectif :** préparer une application cohérente visuellement et techniquement pour la distribution.
 
 **Critères d'acceptation :**
-- [ ] Les ressources nécessaires sont recensées.
-- [ ] Les chemins de ressources sont centralisés.
-- [ ] Le nom et la version de l'application sont définis.
-- [ ] Les ressources sont accessibles depuis l'environnement de développement.
+- [x] Les ressources nécessaires sont recensées.
+- [x] Les chemins de ressources sont centralisés.
+- [x] Le nom et la version de l'application sont définis.
+- [x] Les ressources sont accessibles depuis l'environnement de développement.
 
 ### T09-008 — Rédiger la documentation d'installation et d'utilisation
 
@@ -1425,10 +1425,10 @@ Ne documenter que les comportements réellement implémentés.
 **Objectif :** rendre le projet installable, compréhensible et maintenable.
 
 **Critères d'acceptation :**
-- [ ] Les instructions de développement sont documentées.
-- [ ] Les principales fonctionnalités sont décrites.
-- [ ] Le stockage des données est expliqué.
-- [ ] Les procédures documentées ont été vérifiées.
+- [x] Les instructions de développement sont documentées.
+- [x] Les principales fonctionnalités sont décrites.
+- [x] Le stockage des données est expliqué.
+- [x] Les procédures documentées ont été vérifiées.
 
 ### T09-009 — Effectuer une revue globale du code et des dépendances
 
@@ -1445,10 +1445,10 @@ Ne documenter que les comportements réellement implémentés.
 **Objectif :** réduire les défauts techniques avant la génération de l'exécutable.
 
 **Critères d'acceptation :**
-- [ ] La revue est effectuée.
-- [ ] Les problèmes bloquants sont corrigés.
-- [ ] Les dépendances sont cohérentes.
-- [ ] Les tests restent verts après les corrections.
+- [x] La revue est effectuée.
+- [x] Les problèmes bloquants sont corrigés.
+- [x] Les dépendances sont cohérentes.
+- [x] Les tests restent verts après les corrections.
 
 ### T09-010 — Valider une version candidate avant packaging
 
@@ -1466,11 +1466,11 @@ Ne documenter que les comportements réellement implémentés.
 **Objectif :** disposer d'une version source validée avant de préparer le package Windows.
 
 **Critères d'acceptation :**
-- [ ] Les tests automatisés passent.
-- [ ] Les parcours essentiels sont validés.
-- [ ] La persistance est vérifiée.
-- [ ] Les défauts connus sont consignés.
-- [ ] La version candidate est identifiée.
+- [x] Les tests automatisés passent.
+- [x] Les parcours essentiels sont validés.
+- [x] La persistance est vérifiée.
+- [x] Les défauts connus sont consignés.
+- [x] La version candidate est identifiée.
 
 ---
 
@@ -1722,7 +1722,7 @@ Documenter :
 | 06 | Historique et filtres | `sprint/06-historique` | À faire |
 | 07 | Tableau de bord | `sprint/07-dashboard` | À faire |
 | 08 | Export Excel | `sprint/08-export-excel` | À faire |
-| 09 | Tests et fiabilisation | `sprint/09-tests-fiabilisation` | À faire |
+| 09 | Tests et fiabilisation | `sprint/09-tests-fiabilisation` | **Terminé** |
 | 10 | Build Windows | `sprint/10-build-windows` | À faire |
 
 ---
