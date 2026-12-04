@@ -6,6 +6,9 @@ from app.presentation.windows.branche_list_window import BrancheListWindow
 from app.presentation.windows.branche_form_dialog import BrancheFormDialog
 from app.presentation.windows.machine_list_window import MachineListWindow
 from app.presentation.windows.machine_form_dialog import MachineFormDialog
+from app.presentation.windows.inspection_list_window import InspectionListWindow
+from app.presentation.windows.inspection_form_dialog import InspectionFormDialog
+from app.presentation.windows.inspection_detail_dialog import InspectionDetailDialog
 
 __all__ = [
     "InitAdminWindow",
@@ -14,4 +17,7 @@ __all__ = [
     "BrancheFormDialog",
     "MachineListWindow",
     "MachineFormDialog",
+    "InspectionListWindow",
+    "InspectionFormDialog",
+    "InspectionDetailDialog",
 ]
