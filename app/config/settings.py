@@ -2,7 +2,13 @@
 
 from pathlib import Path
 from dataclasses import dataclass
-import os
+
+from app.infrastructure.paths import (
+    get_base_path,
+    get_user_data_dir,
+    get_user_database_path,
+    get_resource_path,
+)
 
 
 @dataclass(frozen=True)
@@ -16,35 +22,31 @@ class Settings:
     # Chemins
     @property
     def base_dir(self) -> Path:
-        """Répertoire de base de l'application (source ou executable)."""
-        # En mode développement : racine du projet
-        # En mode PyInstaller : dossier temporaire d'extraction (_MEIPASS)
-        if getattr(__import__('sys'), 'frozen', False):
-            return Path(__import__('sys')._MEIPASS)
-        return Path(__file__).resolve().parents[3]
+        """Répertoire de base de l'application (source ou executable PyInstaller)."""
+        return get_base_path()
 
     @property
     def data_dir(self) -> Path:
-        """Répertoire des données utilisateur (persistant)."""
-        # Linux : ~/.local/share/InspectionManager
-        # Windows : %APPDATA%/InspectionManager
-        if os.name == 'nt':
-            base = Path(os.environ.get('APPDATA', Path.home() / 'AppData' / 'Roaming'))
-        else:
-            base = Path.home() / '.local' / 'share'
-        path = base / 'InspectionManager'
-        path.mkdir(parents=True, exist_ok=True)
-        return path
+        """Répertoire des données utilisateur (persistant, hors package)."""
+        return get_user_data_dir()
 
     @property
     def database_path(self) -> Path:
-        """Chemin du fichier SQLite."""
-        return self.data_dir / 'inspection_manager.db'
+        """Chemin du fichier SQLite utilisateur (persistant)."""
+        return get_user_database_path()
 
     @property
     def database_url(self) -> str:
         """URL de connexion SQLAlchemy pour SQLite."""
         return f"sqlite:///{self.database_path}"
+
+    def resource_path(self, relative_path: str) -> Path:
+        """
+        Résout le chemin vers une ressource intégrée (icônes, styles, etc.).
+
+        Fonctionne en mode développement ET en mode PyInstaller (frozen).
+        """
+        return get_resource_path(relative_path)
 
     # Interface
     window_width: int = 1200

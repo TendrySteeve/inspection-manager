@@ -1,6 +1,5 @@
 """Service de gestion des branches."""
 
-from contextlib import contextmanager
 from typing import Callable, ContextManager
 from sqlalchemy.orm import Session
 
@@ -11,11 +10,7 @@ from app.application.dto.branche_dto import (
     BrancheResponse,
     BrancheListResponse,
 )
-from app.domain.exceptions.branche import (
-    BrancheNotFoundError,
-    BrancheAlreadyExistsError,
-    InvalidBrancheNameError,
-)
+from app.domain.exceptions.branche import InvalidBrancheNameError
 from app.infrastructure.database.repositories import BrancheRepository
 from app.domain.entities.branche import Branche
 from datetime import datetime

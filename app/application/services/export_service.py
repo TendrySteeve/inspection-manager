@@ -8,8 +8,20 @@ from openpyxl.styles import Font, Alignment, Border, Side, PatternFill, numbers
 from openpyxl.utils import get_column_letter
 
 from app.application.services import InspectionService
-from app.application.dto.inspection_dto import InspectionListResponse
 from app.infrastructure.database.session import get_session
+
+
+def _sanitize_cell_value(value):
+    """
+    Protège contre l'injection de formules Excel.
+
+    Si une chaîne commence par =, +, -, ou @, on la préfixe par une apostrophe
+    pour forcer son interprétation comme texte.
+    """
+    if isinstance(value, str) and value:
+        if value[0] in ('=', '+', '-', '@'):
+            return "'" + value
+    return value
 
 
 logger = logging.getLogger(__name__)
@@ -83,8 +95,8 @@ class ExportService:
                 bottom=Side(style='thin')
             )
             data_alignment = Alignment(vertical='center', wrap_text=True)
-            date_style = numbers.FORMAT_DATE_DDMMYYYY
-            time_style = numbers.FORMAT_TIME_HHMM
+            date_style = numbers.FORMAT_DATE_DDMMYY
+            time_style = 'HH:MM'
 
             # Couleurs criticité
             criticite_fills = {
@@ -169,7 +181,9 @@ class ExportService:
                 ]
 
                 for col_idx, value in enumerate(row_data, 1):
-                    cell = ws.cell(row=data_row, column=col_idx, value=value)
+                    # Protéger contre l'injection de formules
+                    safe_value = _sanitize_cell_value(value)
+                    cell = ws.cell(row=data_row, column=col_idx, value=safe_value)
                     cell.border = thin_border
                     cell.alignment = data_alignment
 

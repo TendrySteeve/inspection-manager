@@ -4,7 +4,7 @@ import pytest
 from pathlib import Path
 
 from app.config.settings import Settings, settings
-from app.infrastructure.paths import get_base_dir, get_resources_dir, get_database_path
+from app.infrastructure.paths import get_base_path, get_resource_path, get_user_database_path
 from app.infrastructure.database.session import (
     get_test_session,
     get_test_session_factory,
@@ -42,21 +42,22 @@ class TestSettings:
 class TestPaths:
     """Tests de la gestion des chemins."""
 
-    def test_get_base_dir(self):
+    def test_get_base_path(self):
         """Vérifie la résolution du répertoire de base."""
-        base_dir = get_base_dir()
+        base_dir = get_base_path()
         assert base_dir.exists()
         assert base_dir.is_dir()
-        assert base_dir.name == "Inspection-manager"
+        # Le nom peut varier selon l'environnement (Inspection-manager ou Projet)
+        assert base_dir.name in ("Inspection-manager", "Projet")
 
-    def test_get_resources_dir(self):
-        """Vérifie le répertoire des ressources."""
-        resources_dir = get_resources_dir()
-        assert resources_dir == get_base_dir() / 'app' / 'presentation' / 'resources'
+    def test_get_resource_path(self):
+        """Vérifie la résolution du chemin des ressources."""
+        resources_dir = get_resource_path('app/presentation/resources')
+        assert resources_dir == get_base_path() / 'app' / 'presentation' / 'resources'
 
-    def test_get_database_path(self):
-        """Vérifie le chemin de la base de données."""
-        db_path = get_database_path()
+    def test_get_user_database_path(self):
+        """Vérifie le chemin de la base de données utilisateur."""
+        db_path = get_user_database_path()
         assert db_path == settings.database_path
 
 

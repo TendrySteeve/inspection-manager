@@ -2,15 +2,14 @@
 
 import sys
 import logging
-from pathlib import Path
 
 from PyQt6.QtWidgets import QApplication
 
 from app.config.settings import settings
-from app.infrastructure.database.session import init_database, get_db_manager
+from app.infrastructure.database.session import init_database
 from app.infrastructure.logging import setup_logging
 from app.application.services import AuthService
-from app.presentation.windows import InitAdminWindow, LoginWindow
+from app.presentation.windows import InitAdminWindow, LoginWindow, MainWindow
 
 
 def setup_application() -> QApplication:
@@ -108,21 +107,10 @@ def run_auth_flow(app: QApplication) -> int:
         }
     )
 
-    # 3. TODO: Afficher la fenêtre principale (Sprint 03+)
-    # main_window = create_main_window(auth_service)
-    # if main_window is not None:
-    #     main_window.show()
-    #     return app.exec()
-
-    # Pour l'instant, on indique que l'authentification a réussi
-    # et on quitte (la fenêtre principale n'est pas encore implémentée)
-    logger.info("Authentification complète - fenêtre principale non encore implémentée")
-    print(f"\n{settings.app_name} v{settings.app_version}")
-    print("✅ Authentification réussie")
-    print(f"👤 Connecté en tant que : {auth_service.current_user.username}")
-    print("ℹ️  Fenêtre principale à implémenter (prochains sprints)")
-
-    return 0
+    logger.info("Authentification réussie - affichage de la fenêtre principale")
+    main_window = MainWindow(auth_service)
+    main_window.show()
+    return app.exec()
 
 
 def run_application() -> int:

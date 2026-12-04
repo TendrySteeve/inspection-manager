@@ -1,6 +1,5 @@
 """Service d'authentification et gestion du compte administrateur."""
 
-from contextlib import contextmanager
 from typing import Callable, ContextManager
 from sqlalchemy.orm import Session
 
@@ -15,9 +14,6 @@ from app.application.dto.auth_dto import (
 from app.domain.exceptions.auth import (
     InvalidCredentialsError,
     AdminAlreadyInitializedError,
-    UserNotFoundError,
-    WeakPasswordError,
-    InvalidUsernameError,
 )
 from app.infrastructure.database.repositories import UserRepository
 from app.infrastructure.security import hash_password, verify_password, validate_password, validate_username

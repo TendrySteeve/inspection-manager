@@ -105,7 +105,6 @@ def get_test_session(database_url: str = "sqlite:///:memory:") -> Session:
 
 def reset_test_database() -> None:
     """Réinitialise la base de test (drop + create)."""
-    global _test_engine, _test_session_factory
     if _test_engine is not None:
         Base.metadata.drop_all(_test_engine)
         Base.metadata.create_all(_test_engine)

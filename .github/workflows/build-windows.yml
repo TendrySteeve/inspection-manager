@@ -1,0 +1,68 @@
+name: Build Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag version (ex: v1.0.0)'
+        required: false
+        type: string
+
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Windows Executable
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run tests
+        run: |
+          python -m pytest tests/ -v --tb=short
+
+      - name: Build with PyInstaller
+        run: |
+          pyinstaller --clean packaging/inspection_manager.spec
+
+      - name: Verify build output
+        run: |
+          ls -la dist/
+          test -f dist/InspectionManager.exe && echo "EXE found" || exit 1
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: InspectionManager-Windows-${{ github.ref_name || 'dev' }}
+          path: dist/InspectionManager.exe
+          retention-days: 30
+          compression-level: 6
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs-${{ github.ref_name || 'dev' }}
+          path: |
+            build/inspection_manager/warn-inspection_manager.txt
+            build/inspection_manager/xref-inspection_manager.html
+          retention-days: 30
