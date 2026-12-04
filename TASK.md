@@ -1498,10 +1498,10 @@ Ne documenter que les comportements réellement implémentés.
 **Objectif :** éviter de découvrir les problèmes de portabilité uniquement au moment du build.
 
 **Critères d'acceptation :**
-- [ ] Les dépendances sont compatibles avec Windows.
-- [ ] Les chemins spécifiques à Linux sont identifiés et traités.
-- [ ] L'emplacement de la base utilisateur est compatible Windows.
-- [ ] Les risques de compatibilité connus sont documentés.
+- [x] Les dépendances sont compatibles avec Windows.
+- [x] Les chemins spécifiques à Linux sont identifiés et traités.
+- [x] L'emplacement de la base utilisateur est compatible Windows.
+- [x] Les risques de compatibilité connus sont documentés.
 
 ### T10-002 — Adapter la gestion des chemins et des ressources à PyInstaller
 
