@@ -1537,11 +1537,11 @@ Ne documenter que les comportements réellement implémentés.
 **Objectif :** rendre le build reproductible et maîtrisé.
 
 **Critères d'acceptation :**
-- [ ] La configuration PyInstaller est versionnée.
-- [ ] Le point d'entrée est correct.
-- [ ] Les ressources requises sont incluses.
-- [ ] Les dépendances nécessaires sont prises en compte.
-- [ ] La configuration est documentée.
+- [x] La configuration PyInstaller est versionnée.
+- [x] Le point d'entrée est correct.
+- [x] Les ressources requises sont incluses.
+- [x] Les dépendances nécessaires sont prises en compte.
+- [x] La configuration est documentée.
 
 ### T10-004 — Créer le workflow GitHub Actions Windows
 
@@ -1566,13 +1566,13 @@ Le workflow doit échouer si les tests ou le build échouent. Ne pas masquer les
 **Objectif :** automatiser la génération du package Windows depuis GitHub.
 
 **Critères d'acceptation :**
-- [ ] Le workflow est versionné dans le dépôt.
-- [ ] Le runner Windows est utilisé.
-- [ ] Le déclenchement manuel fonctionne.
-- [ ] Le déclenchement par tag est configuré si retenu.
-- [ ] Les tests sont exécutés avant le build.
-- [ ] Le package est publié comme artefact.
-- [ ] Un échec de test ou de build fait échouer le workflow.
+- [x] Le workflow est versionné dans le dépôt.
+- [x] Le runner Windows est utilisé.
+- [x] Le déclenchement manuel fonctionne.
+- [x] Le déclenchement par tag est configuré si retenu.
+- [x] Les tests sont exécutés avant le build.
+- [x] Le package est publié comme artefact.
+- [x] Un échec de test ou de build fait échouer le workflow.
 
 ### T10-005 — Générer et récupérer le package Windows
 
