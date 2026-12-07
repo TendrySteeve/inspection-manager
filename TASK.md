@@ -46,8 +46,8 @@ Ces points ne sont pas précisés dans le README. Hypothèse retenue indiquée ;
   - Critères : aucun secret dans le dépôt ; `LANGUAGE_CODE = "fr"` ; fuseau horaire défini ; SQLite en dev local, PostgreSQL via variables
 - [x] **T-004** Configurer Ruff (lint + format) et les hooks `pre-commit`
   - Responsable : agent IA · Dépend de : T-002, D-07
-- [ ] **T-005** Écrire `Dockerfile`, `compose.yaml` (services `web` et `db`, `healthcheck` PostgreSQL, volume persistant) et `.dockerignore`
-  - Responsable : à assigner · Dépend de : T-003
+- [x] **T-005** Écrire `Dockerfile`, `compose.yaml` (services `web` et `db`, `healthcheck` PostgreSQL, volume persistant) et `.dockerignore`
+  - Responsable : agent IA · Dépend de : T-003
   - Critères : `docker compose up --build` démarre l'application ; `web` attend que `db` soit sain
 - [x] **T-006** Créer le template `base.html`, la navigation, le CSS de base et la structure `static/`
   - Responsable : agent IA · Dépend de : T-002
