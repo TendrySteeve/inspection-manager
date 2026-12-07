@@ -62,10 +62,10 @@ Ces points ne sont pas précisés dans le README. Hypothèse retenue indiquée ;
   - Responsable : agent IA · Dépend de : T-006, T-010
 - [x] **T-012** Protéger toutes les pages (sauf connexion) pour les utilisateurs authentifiés
   - Responsable : agent IA · Dépend de : T-011
-- [ ] **T-013** Appliquer les permissions définies en D-02
-  - Responsable : à assigner · Dépend de : T-012, D-02
-- [ ] **T-014** Documenter et tester la création du compte administrateur initial (`createsuperuser`)
-  - Responsable : à assigner · Dépend de : T-011
+- [x] **T-013** Appliquer les permissions définies en D-02
+  - Responsable : agent IA · Dépend de : T-012, D-02
+- [x] **T-014** Documenter et tester la création du compte administrateur initial (`createsuperuser`)
+  - Responsable : agent IA · Dépend de : T-011
 - [x] **T-015** Tests : connexion réussie/échouée, accès refusé sans authentification
   - Responsable : agent IA · Dépend de : T-012
 
