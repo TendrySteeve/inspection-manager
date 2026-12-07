@@ -37,20 +37,20 @@ Ces points ne sont pas précisés dans le README. Hypothèse retenue indiquée ;
 
 ## Phase 0 - Initialisation du projet
 
-- [ ] **T-001** Créer le dépôt Git, le `.gitignore` (Python, `.env`, `db.sqlite3`, `media/`, `.venv/`) et la branche `main` protégée
-  - Responsable : à assigner · Dépend de : -
-- [ ] **T-002** Créer le projet Django `config`, `manage.py`, `requirements.txt` et `requirements-dev.txt`
-  - Responsable : à assigner · Dépend de : T-001
-- [ ] **T-003** Séparer les réglages par environnement (`base`, `dev`, `prod`), lecture des variables d'environnement, fournir `.env.example`
-  - Responsable : à assigner · Dépend de : T-002
+- [x] **T-001** Créer le dépôt Git, le `.gitignore` (Python, `.env`, `db.sqlite3`, `media/`, `.venv/`) et la branche `main` protégée
+  - Responsable : agent IA · Dépend de : -
+- [x] **T-002** Créer le projet Django `config`, `manage.py`, `requirements.txt` et `requirements-dev.txt`
+  - Responsable : agent IA · Dépend de : T-001
+- [x] **T-003** Séparer les réglages par environnement (`base`, `dev`, `prod`), lecture des variables d'environnement, fournir `.env.example`
+  - Responsable : agent IA · Dépend de : T-002
   - Critères : aucun secret dans le dépôt ; `LANGUAGE_CODE = "fr"` ; fuseau horaire défini ; SQLite en dev local, PostgreSQL via variables
-- [ ] **T-004** Configurer Ruff (lint + format) et les hooks `pre-commit`
-  - Responsable : à assigner · Dépend de : T-002, D-07
+- [x] **T-004** Configurer Ruff (lint + format) et les hooks `pre-commit`
+  - Responsable : agent IA · Dépend de : T-002, D-07
 - [ ] **T-005** Écrire `Dockerfile`, `compose.yaml` (services `web` et `db`, `healthcheck` PostgreSQL, volume persistant) et `.dockerignore`
   - Responsable : à assigner · Dépend de : T-003
   - Critères : `docker compose up --build` démarre l'application ; `web` attend que `db` soit sain
-- [ ] **T-006** Créer le template `base.html`, la navigation, le CSS de base et la structure `static/`
-  - Responsable : à assigner · Dépend de : T-002
+- [x] **T-006** Créer le template `base.html`, la navigation, le CSS de base et la structure `static/`
+  - Responsable : agent IA · Dépend de : T-002
 - [ ] **T-007** Mettre en place l'intégration continue (lint + tests à chaque PR)
   - Responsable : à assigner · Dépend de : T-004
 
