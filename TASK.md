@@ -26,7 +26,7 @@ Format :
 Ces points ne sont pas précisés dans le README. Hypothèse retenue indiquée ; cocher quand la décision est confirmée.
 
 - [ ] **D-01** Niveaux de criticité. Hypothèse : `LOW` (faible), `MEDIUM` (moyenne), `HIGH` (élevée), `CRITICAL` (critique).
-- [ ] **D-02** Rôles et permissions. Hypothèse v1 : tout utilisateur authentifié peut lire/écrire ; seul l'administrateur gère les utilisateurs et peut supprimer.
+- [x] **D-02** Rôles et permissions. Hypothèse v1 : tout utilisateur authentifié peut lire/écrire ; seul l'administrateur gère les utilisateurs et peut supprimer.
 - [ ] **D-03** Une inspection sans anomalie est-elle autorisée ? Hypothèse : oui (anomalie et criticité vides).
 - [ ] **D-04** Unité du temps estimatif d'intervention. Hypothèse : minutes (`estimated_intervention_minutes`).
 - [ ] **D-05** Champs des branches et machines. Hypothèse : branche = `name` (unique) + `description` ; machine = `name`, `reference` (unique), `branch`, `description`.

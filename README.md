@@ -200,9 +200,24 @@ L'application est ensuite accessible à l'adresse `http://127.0.0.1:8000/`.
 
 ### 11.3 Première utilisation
 
-Après l'installation et l'application des migrations, créer le compte administrateur avec la commande `python manage.py createsuperuser`.
+Après l'installation et l'application des migrations, créer le compte administrateur initial avec la commande :
 
-Une fois le compte créé, accéder à l'application depuis le navigateur et se connecter avec les identifiants définis. L'accès à l'interface d'administration Django est disponible à l'adresse `/admin/`, sous réserve de configuration.
+```bash
+python manage.py createsuperuser
+```
+
+Cette commande interactive demande :
+- **Nom d'utilisateur** (ex: `admin`)
+- **Adresse e-mail** (ex: `admin@example.com`)
+- **Mot de passe** (confirmation demandée)
+
+Une fois le compte créé, accéder à l'application à l'adresse `http://127.0.0.1:8000/` et se connecter avec les identifiants définis.
+
+**Rôles et permissions (D-02) :**
+- **Superutilisateur (créé par `createsuperuser`)** : accès complet, peut supprimer des objets, gérer les utilisateurs via `/admin/`
+- **Utilisateur authentifié standard** : lecture et écriture (création, modification) sur branches, machines, inspections ; **pas de suppression**
+
+L'interface d'administration Django est accessible à `/admin/` (réservée aux superutilisateurs).
 
 ### 11.4 Emplacement des données
 
