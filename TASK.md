@@ -51,8 +51,8 @@ Ces points ne sont pas précisés dans le README. Hypothèse retenue indiquée ;
   - Critères : `docker compose up --build` démarre l'application ; `web` attend que `db` soit sain
 - [x] **T-006** Créer le template `base.html`, la navigation, le CSS de base et la structure `static/`
   - Responsable : agent IA · Dépend de : T-002
-- [ ] **T-007** Mettre en place l'intégration continue (lint + tests à chaque PR)
-  - Responsable : à assigner · Dépend de : T-004
+- [x] **T-007** Mettre en place l'intégration continue (lint + tests à chaque PR)
+  - Responsable : agent IA · Dépend de : T-004
 
 ## Phase 1 - Authentification (`apps/accounts`)
 
