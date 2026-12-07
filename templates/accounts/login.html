@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Connexion - Inspection Manager{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 400px; margin-top: 4rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Connexion</h2>
+        </div>
+        <div class="card-body">
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="{{ form.username.id_for_label }}" class="form-label required">Identifiant</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        {% for error in form.username.errors %}
+                            <span class="form-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.password.id_for_label }}" class="form-label required">Mot de passe</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                        {% for error in form.password.errors %}
+                            <span class="form-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">Se connecter</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

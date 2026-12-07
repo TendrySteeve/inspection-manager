@@ -1,0 +1,88 @@
+# Git
+.git
+.gitignore
+
+# Environnements virtuels
+.venv
+venv
+env
+ENV
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+.pytest_cache
+.mypy_cache
+.dmypy.json
+dmypy.json
+.coverage
+htmlcov
+.tox
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Fichiers d'environnement (secrets)
+.env
+.env.local
+.env.*.local
+
+# Base de données locale
+db.sqlite3
+db.sqlite3-journal
+*.db
+*.sqlite
+*.sqlite3
+
+# Media et static files (générés)
+media/
+staticfiles/
+
+# Logs
+*.log
+logs/
+
+# Distribution
+dist/
+build/
+*.egg-info/
+*.spec
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Documentation (optionnel, garder si nécessaire pour l'image)
+# README.md
+# ARCHITECTURE.md
+# CONTRIBUTING.md
+# TASK.md
+# CLAUDE.md
+
+# Tests (optionnel en production)
+tests/
+apps/*/tests/
+
+# Scripts
+scripts/
+
+# Fichiers temporaires
+*.tmp
+*.temp
+tmp/
+
+# Jupyter
+.ipynb_checkpoints
+
+# PyInstaller
+*.manifest

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau de bord - Inspection Manager{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Tableau de bord</h1>
+        <p class="page-subtitle">Vue d'ensemble des inspections et anomalies</p>
+    </div>
+</div>
+
+<div class="grid grid-4">
+    <div class="stat-card">
+        <div class="stat-value">0</div>
+        <div class="stat-label">Total inspections</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">0</div>
+        <div class="stat-label">Anomalies détectées</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">0</div>
+        <div class="stat-label">Machines surveillées</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">0</div>
+        <div class="stat-label">Branches actives</div>
+    </div>
+</div>
+
+<div class="grid grid-2" style="margin-top: 2rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Actions rapides</h2>
+        </div>
+        <div class="card-body">
+            <div class="action-buttons">
+                <a href="{% url 'inspections:inspection_create' %}" class="btn btn-primary">Nouvelle inspection</a>
+                <a href="{% url 'inspections:inspection_list' %}" class="btn btn-secondary">Voir l'historique</a>
+                <a href="{% url 'machines:machine_list' %}" class="btn btn-secondary">Gérer les machines</a>
+                <a href="{% url 'branches:branch_list' %}" class="btn btn-secondary">Gérer les branches</a>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Statistiques récentes</h2>
+        </div>
+        <div class="card-body">
+            <div class="empty-state">
+                <div class="empty-state-icon">📊</div>
+                <p>Aucune donnée pour le moment.</p>
+                <p>Commencez par créer des branches, des machines et des inspections.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
