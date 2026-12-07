@@ -2,11 +2,15 @@
 
 ## 1. Présentation du projet
 
-**Inspection Manager** est un logiciel de gestion et de suivi des inspections des machines industrielles. Il a pour vocation d'accompagner les responsables et les chefs de service dans le suivi de l'état des équipements, l'identification des anomalies et l'analyse des résultats des inspections.
+**Inspection Manager** est une application web de gestion et de suivi des inspections des machines industrielles. Elle a pour vocation d'accompagner les responsables et les chefs de service dans le suivi de l'état des équipements, l'identification des anomalies et l'analyse des résultats des inspections.
 
 L'application permet de centraliser les informations relatives aux inspections, de conserver un historique des anomalies constatées et de mettre à disposition des indicateurs statistiques facilitant la prise de décision.
 
+<<<<<<< HEAD
 Le logiciel est conçu sous forme d'une application web full stack développée avec Django, accessible depuis un navigateur et déployée dans un conteneur Docker. Son interface est simple et permet une utilisation accessible et efficace.
+=======
+L'application est accessible depuis un navigateur web. Les données sont centralisées sur un serveur, ce qui permet aux utilisateurs autorisés d'accéder aux informations selon les droits qui leur sont accordés.
+>>>>>>> sprint/01-initialisation
 
 ## 2. Contexte
 
@@ -24,7 +28,7 @@ Comment centraliser les informations relatives aux inspections des machines indu
 
 ## 4. Objectif général
 
-Développer un logiciel de gestion et de suivi des inspections industrielles permettant aux responsables d'enregistrer, de consulter et d'analyser les informations relatives aux machines et aux anomalies détectées, tout en facilitant l'exploitation des données à travers des statistiques et des exports Excel.
+Développer une application web de gestion et de suivi des inspections industrielles permettant aux responsables d'enregistrer, de consulter et d'analyser les informations relatives aux machines et aux anomalies détectées, tout en facilitant l'exploitation des données à travers des statistiques et des exports Excel.
 
 ## 5. Objectifs spécifiques
 
@@ -38,15 +42,16 @@ Le projet vise à :
 - Présenter des statistiques sous forme d'indicateurs et de graphiques.
 - Faciliter la prise de décision grâce à une meilleure visibilité sur les anomalies.
 - Exporter les données vers des fichiers Excel modifiables.
-- Sécuriser l'accès au logiciel grâce à un système d'authentification.
+- Sécuriser l'accès à l'application grâce à un système d'authentification.
 
 ## 6. Fonctionnalités principales
 
 ### 6.1. Authentification
 
-- Initialisation du compte administrateur lors de la première installation.
+- Création du compte administrateur initial à l'aide du mécanisme de gestion des utilisateurs de Django.
 - Connexion sécurisée par identifiant et mot de passe.
-- Protection de l'accès aux fonctionnalités du logiciel.
+- Gestion des sessions utilisateur.
+- Protection de l'accès aux fonctionnalités de l'application selon les autorisations définies.
 
 ### 6.2. Gestion des branches
 
@@ -106,6 +111,7 @@ Le projet repose sur les technologies suivantes :
 | Technologie | Utilisation |
 |---|---|
 | Python | Langage de programmation principal |
+<<<<<<< HEAD
 | Django | Framework web full stack : vues, gabarits (templates), formulaires, authentification, ORM et migrations |
 | SQLite | Gestion de la base de données (fichier stocké dans un volume Docker) |
 | Django ORM | Gestion des interactions avec la base de données et de l'évolution du schéma (migrations) |
@@ -120,9 +126,29 @@ Le service des fichiers statiques en production (par exemple WhiteNoise ou un se
 ## 8. Architecture générale
 
 L'application est un monolithe Django. Elle adopte une architecture en couches afin de séparer les responsabilités et de faciliter la maintenance.
+=======
+| Django | Framework backend et gestion de l'application web |
+| Django Templates | Génération des pages HTML côté serveur |
+| HTML5 | Structure des pages web |
+| CSS3 | Mise en forme des interfaces |
+| JavaScript | Interactions côté navigateur |
+| PostgreSQL | Base de données relationnelle utilisée dans l'environnement conteneurisé |
+| SQLite | Base de données facultative pour un développement local sans Docker |
+| Django ORM | Gestion des interactions avec la base de données |
+| Docker | Création et exécution des conteneurs de l'application |
+| Docker Compose | Orchestration du serveur Django et de la base de données |
+| Chart.js | Génération des graphiques statistiques côté navigateur |
+| OpenPyXL | Création et mise en forme des fichiers Excel |
+| Git | Gestion des versions du code source |
 
-Les principales couches sont :
+## 8. Architecture générale
 
+L'application adopte l'architecture MVT (Model-View-Template) proposée par Django, tout en séparant les responsabilités pour faciliter la maintenance et l'évolution du projet.
+>>>>>>> sprint/01-initialisation
+
+Les principaux éléments sont :
+
+<<<<<<< HEAD
 - **Interface web :** vues Django, gabarits (templates) et formulaires, chargés de l'affichage et des interactions avec l'utilisateur.
 - **Couche métier :** application des règles de gestion.
 - **Couche de services :** traitement des opérations et calcul des statistiques.
@@ -130,12 +156,22 @@ Les principales couches sont :
 - **Base de données :** stockage des informations dans SQLite.
 
 L'application est exécutée dans un conteneur Docker. Les données de la base sont conservées dans un volume persistant, distinct de l'image.
+=======
+- **Modèles (Models) :** définition des entités métier et gestion de la structure des données à l'aide de l'ORM Django.
+- **Vues (Views) :** traitement des requêtes HTTP, application des règles de gestion et préparation des données à afficher.
+- **Templates :** génération des pages HTML présentées aux utilisateurs.
+- **Couche de services :** regroupement des traitements métier qui nécessitent une logique distincte des vues.
+- **Base de données :** stockage centralisé des informations relatives aux branches, aux machines et aux inspections.
+- **Navigateur web :** affichage de l'interface et interactions avec l'application via HTTP.
+
+Les requêtes des utilisateurs sont traitées par le serveur Django. Celui-ci applique les traitements nécessaires, interagit avec la base de données et renvoie les pages ou les réponses adaptées au navigateur.
+>>>>>>> sprint/01-initialisation
 
 ## 9. Périmètre de la première version
 
-La première version du logiciel se concentre sur les fonctionnalités essentielles :
+La première version de l'application se concentre sur les fonctionnalités essentielles :
 
-1. Authentification et initialisation du compte administrateur.
+1. Authentification et création du compte administrateur initial.
 2. Gestion des branches.
 3. Gestion des machines.
 4. Enregistrement et consultation des inspections.
@@ -148,9 +184,9 @@ Des fonctionnalités complémentaires, notamment le suivi de la résolution des 
 
 ## 10. Résultat attendu
 
-À terme, Inspection Manager doit fournir aux responsables un outil centralisé, simple d'utilisation et fiable pour gérer les inspections des machines industrielles.
+À terme, Inspection Manager doit fournir aux responsables une application web centralisée, simple d'utilisation et fiable pour gérer les inspections des machines industrielles.
 
-Le logiciel doit permettre de passer de simples enregistrements d'inspection à une exploitation structurée des données, offrant ainsi une meilleure visibilité sur l'état des équipements, les anomalies constatées et les besoins d'intervention.
+L'application doit permettre de passer de simples enregistrements d'inspection à une exploitation structurée des données, offrant ainsi une meilleure visibilité sur l'état des équipements, les anomalies constatées et les besoins d'intervention.
 
 L'objectif final est de faciliter le suivi des équipements et de fournir aux responsables des informations pertinentes pour orienter leurs décisions.
 
@@ -158,6 +194,7 @@ L'objectif final est de faciliter le suivi des équipements et de fournir aux re
 
 ## 11. Installation et utilisation
 
+<<<<<<< HEAD
 > **Remarque :** les procédures ci-dessous décrivent la cible de la version web. Elles sont vérifiées et ajustées au fil des sprints (voir `TASK.md`, tâches T09-008 et T10-009). Seuls les comportements réellement implémentés doivent y figurer.
 
 ### 11.1 Prérequis
@@ -167,12 +204,23 @@ L'objectif final est de faciliter le suivi des équipements et de fournir aux re
 - Python 3.11 ou supérieur (uniquement pour le développement local sans conteneur)
 
 ### 11.2 Lancement avec Docker
+=======
+### 11.1 Prérequis
+
+- Python 3.11 ou supérieur
+- Git
+- Un navigateur web récent
+- PostgreSQL si cette base de données est utilisée à la place de SQLite
+
+### 11.2 Installation en mode développement
+>>>>>>> sprint/01-initialisation
 
 ```bash
 # Cloner le dépôt
 git clone <url-du-depot>
 cd Inspection-manager
 
+<<<<<<< HEAD
 # Créer le fichier de configuration local (ne jamais le versionner)
 cp .env.example .env
 # puis renseigner au minimum DJANGO_SECRET_KEY et DJANGO_ALLOWED_HOSTS
@@ -201,12 +249,19 @@ docker compose up -d         # Redémarrer l'application
 ```bash
 # Créer l'environnement virtuel
 python -m venv .venv
+=======
+# Créer l'environnement virtuel
+python -m venv .venv
+
+# Activer l'environnement virtuel
+>>>>>>> sprint/01-initialisation
 source .venv/bin/activate  # Linux/macOS
 # .venv\Scripts\activate   # Windows
 
 # Installer les dépendances
 pip install -r requirements.txt
 
+<<<<<<< HEAD
 # Initialiser la base et lancer le serveur de développement
 python manage.py migrate
 python manage.py runserver
@@ -286,11 +341,73 @@ Le fichier est généré en mémoire et envoyé au navigateur ; le serveur n'y �
 - L'export Excel ne prend pas en charge les images ou graphiques embarqués.
 
 ---
+=======
+# Appliquer les migrations
+python manage.py migrate
+
+# Créer le compte administrateur
+python manage.py createsuperuser
+
+# Lancer le serveur de développement
+python manage.py runserver
+```
+
+L'application est ensuite accessible à l'adresse `http://127.0.0.1:8000/`.
+
+### 11.3 Première utilisation
+
+Après l'installation et l'application des migrations, créer le compte administrateur avec la commande `python manage.py createsuperuser`.
+
+Une fois le compte créé, accéder à l'application depuis le navigateur et se connecter avec les identifiants définis. L'accès à l'interface d'administration Django est disponible à l'adresse `/admin/`, sous réserve de configuration.
+
+### 11.4 Emplacement des données
+
+En configuration de développement, la base de données SQLite est stockée dans le fichier `db.sqlite3` à la racine du projet, sauf configuration différente dans les paramètres Django.
+
+En production, il est recommandé d'utiliser une base de données PostgreSQL hébergée sur le serveur ou sur un service de base de données adapté. Les informations de connexion doivent être définies dans la configuration de l'environnement et ne doivent pas être enregistrées directement dans le dépôt.
+
+### 11.5 Sauvegarde et restauration
+
+La sauvegarde et la restauration dépendent du moteur de base de données utilisé.
+
+- **SQLite :** sauvegarder le fichier de base de données après avoir pris les précautions nécessaires pour garantir une copie cohérente.
+- **PostgreSQL :** utiliser les outils adaptés, notamment `pg_dump` pour créer une sauvegarde et `pg_restore` ou `psql` pour la restaurer.
+
+Les sauvegardes doivent être conservées dans un emplacement distinct du répertoire de l'application et protégées contre les accès non autorisés.
+
+### 11.6 Exportation Excel
+
+Depuis l'historique des inspections, utiliser l'action d'exportation Excel pour générer un fichier `.xlsx` contenant les inspections correspondant aux critères de recherche sélectionnés, avec :
+
+- Mise en forme conditionnelle selon la criticité.
+- Filtres automatiques.
+- Ligne d'en-tête gelée.
+- Protection contre l'injection de formules.
+
+### 11.7 Déploiement et sécurité
+
+Docker et Docker Compose facilitent également le déploiement en permettant de reproduire les services nécessaires sur un serveur. La configuration de développement décrite dans ce README utilise le serveur Django `runserver` : celui-ci ne doit pas être utilisé en production.
+
+Le déploiement en production devra notamment prévoir :
+
+- Une image Docker dédiée à l'application.
+- Un serveur d'application compatible avec Django, tel que Gunicorn.
+- Un serveur web ou un reverse proxy, tel que Nginx.
+- L'utilisation de HTTPS.
+- La configuration des variables d'environnement et de la clé secrète Django.
+- La configuration des hôtes autorisés et des paramètres de sécurité.
+- La gestion des fichiers statiques et des éventuels fichiers envoyés par les utilisateurs.
+- Un volume persistant pour les données PostgreSQL.
+- Une stratégie régulière de sauvegarde de la base de données.
+
+Les mots de passe, clés secrètes et autres paramètres sensibles doivent être fournis par l'environnement de déploiement et ne doivent pas être intégrés à l'image Docker ni versionnés dans le dépôt.
+>>>>>>> sprint/01-initialisation
 
 ## 12. Développement
 
 ### 12.1 Structure du projet
 
+<<<<<<< HEAD
 Structure cible, à confirmer à l'implémentation :
 
 ```
@@ -344,3 +461,82 @@ L'application suit une architecture en couches stricte :
 1. **Interface web** (vues, gabarits, formulaires Django) → 2. **Services applicatifs** → 3. **Métier** (règles) → 4. **Accès aux données** (repositories, ORM Django) → 5. **SQLite**
 
 Les dépendances ne vont que dans un sens (haut vers bas). Chaque couche est testable indépendamment des vues et des gabarits.
+=======
+La structure cible du projet Django est organisée autour du projet principal et des applications fonctionnelles :
+
+```text
+Inspection-manager/
+├── config/                     # Configuration principale du projet Django
+│   ├── settings.py             # Paramètres de l'application
+│   ├── urls.py                 # Routage principal
+│   ├── asgi.py
+│   └── wsgi.py
+├── apps/                       # Applications fonctionnelles Django
+│   ├── accounts/               # Authentification et utilisateurs
+│   ├── branches/               # Gestion des branches
+│   ├── machines/               # Gestion des machines
+│   ├── inspections/            # Gestion des inspections et historique
+│   └── dashboard/              # Indicateurs et statistiques
+├── templates/                  # Templates HTML
+├── static/                     # Fichiers CSS, JavaScript et images
+├── media/                      # Fichiers téléversés, si nécessaire
+├── tests/                      # Tests du projet
+├── scripts/                    # Scripts utilitaires
+├── manage.py                   # Point d'entrée des commandes Django
+├── requirements.txt            # Dépendances Python
+├── Dockerfile                   # Construction de l'image Django
+├── compose.yaml                 # Services Django et PostgreSQL
+├── .dockerignore                # Fichiers exclus de l'image Docker
+├── .env.example                 # Exemple de variables d'environnement
+└── README.md                    # Ce fichier
+```
+
+Cette structure constitue une organisation de référence. Les applications Django pourront être ajustées selon les besoins réels du développement, sans mélanger les responsabilités métier.
+
+Les fichiers Docker ont les rôles suivants :
+
+- `Dockerfile` : définit l'environnement et les étapes de construction de l'image de l'application Django.
+- `compose.yaml` : déclare les services `web` (Django) et `db` (PostgreSQL), leur réseau et le volume persistant de la base de données.
+- `.dockerignore` : exclut notamment l'environnement virtuel, les caches et les fichiers locaux inutiles de l'image.
+- `.env.example` : documente les variables nécessaires à la configuration locale. Le fichier `.env` réel reste privé.
+
+Le service Django doit attendre que PostgreSQL soit déclaré en bonne santé avant de démarrer. La configuration Django doit lire les paramètres de connexion à PostgreSQL depuis les variables d'environnement.
+
+### 12.2 Lancer les tests
+
+Les tests peuvent être exécutés avec le système de tests intégré à Django :
+
+```bash
+# Tous les tests du projet
+python manage.py test
+
+# Tests d'une application
+python manage.py test apps.inspections
+
+# Vérifier la configuration du projet
+python manage.py check
+```
+
+Si `pytest` et `pytest-django` sont ajoutés au projet, les tests peuvent également être exécutés avec :
+
+```bash
+# Tous les tests
+pytest
+
+# Avec couverture
+pytest --cov=apps
+```
+
+### 12.3 Architecture
+
+L'application suit l'organisation MVT de Django :
+
+1. **URLconf** : associe les URL aux vues correspondantes.
+2. **Views** : reçoit les requêtes HTTP et orchestre les traitements.
+3. **Services applicatifs** : regroupe les traitements métier lorsque leur séparation est nécessaire.
+4. **Models** : définit les entités et les règles liées aux données.
+5. **Django ORM** : assure l'accès à la base de données.
+6. **Templates** : génère les pages HTML renvoyées au navigateur.
+
+Les dépendances doivent rester organisées afin de limiter le couplage entre les applications. Les traitements métier ne doivent pas être inutilement concentrés dans les vues, et les règles d'accès aux données doivent rester cohérentes avec les modèles et les services concernés.
+>>>>>>> sprint/01-initialisation
