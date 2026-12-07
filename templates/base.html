@@ -16,10 +16,6 @@
                 {% if user.is_authenticated %}
                     <ul class="nav-list">
                         <li><a href="{% url 'dashboard:dashboard_index' %}">Tableau de bord</a></li>
-                        <li><a href="{% url 'inspections:inspection_list' %}">Historique</a></li>
-                        <li><a href="{% url 'inspections:inspection_create' %}">Nouvelle inspection</a></li>
-                        <li><a href="{% url 'machines:machine_list' %}">Machines</a></li>
-                        <li><a href="{% url 'branches:branch_list' %}">Branches</a></li>
                     </ul>
                     <div class="user-menu">
                         <span class="user-name">{{ user.username }}</span>
