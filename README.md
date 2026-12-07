@@ -6,7 +6,7 @@
 
 L'application permet de centraliser les informations relatives aux inspections, de conserver un historique des anomalies constatées et de mettre à disposition des indicateurs statistiques facilitant la prise de décision.
 
-Le logiciel est conçu sous forme d'une application Desktop, avec un fonctionnement local et une interface simple permettant une utilisation accessible et efficace.
+Le logiciel est conçu sous forme d'une application web full stack développée avec Django, accessible depuis un navigateur et déployée dans un conteneur Docker. Son interface est simple et permet une utilisation accessible et efficace.
 
 ## 2. Contexte
 
@@ -106,24 +106,30 @@ Le projet repose sur les technologies suivantes :
 | Technologie | Utilisation |
 |---|---|
 | Python | Langage de programmation principal |
-| PyQt6 | Développement de l'interface graphique |
-| SQLite | Gestion de la base de données locale |
-| SQLAlchemy | Gestion des interactions avec la base de données |
-| Matplotlib | Génération des graphiques statistiques |
+| Django | Framework web full stack : vues, gabarits (templates), formulaires, authentification, ORM et migrations |
+| SQLite | Gestion de la base de données (fichier stocké dans un volume Docker) |
+| Django ORM | Gestion des interactions avec la base de données et de l'évolution du schéma (migrations) |
+| Matplotlib | Génération des graphiques statistiques (rendu côté serveur) |
 | OpenPyXL | Création et mise en forme des fichiers Excel |
-| PyInstaller | Génération de l'application exécutable |
+| Docker et Docker Compose | Conteneurisation et déploiement de l'application |
+| Gunicorn | Serveur WSGI utilisé pour exécuter Django dans le conteneur |
+| pytest | Tests automatisés |
+
+Le service des fichiers statiques en production (par exemple WhiteNoise ou un serveur frontal) et les bibliothèques de test complémentaires (par exemple pytest-django) sont à valider lors de la définition des dépendances (T01-004).
 
 ## 8. Architecture générale
 
-L'application adopte une architecture en couches afin de séparer les responsabilités et de faciliter la maintenance.
+L'application est un monolithe Django. Elle adopte une architecture en couches afin de séparer les responsabilités et de faciliter la maintenance.
 
 Les principales couches sont :
 
-- **Interface graphique :** gestion de l'affichage et des interactions avec l'utilisateur.
+- **Interface web :** vues Django, gabarits (templates) et formulaires, chargés de l'affichage et des interactions avec l'utilisateur.
 - **Couche métier :** application des règles de gestion.
 - **Couche de services :** traitement des opérations et calcul des statistiques.
-- **Couche d'accès aux données :** gestion des opérations sur la base de données.
-- **Base de données :** stockage local des informations.
+- **Couche d'accès aux données :** gestion des opérations sur la base de données avec l'ORM Django.
+- **Base de données :** stockage des informations dans SQLite.
+
+L'application est exécutée dans un conteneur Docker. Les données de la base sont conservées dans un volume persistant, distinct de l'image.
 
 ## 9. Périmètre de la première version
 
@@ -136,6 +142,7 @@ La première version du logiciel se concentre sur les fonctionnalités essentiel
 5. Recherche et filtrage de l'historique.
 6. Tableau de bord statistique.
 7. Exportation des données vers Excel.
+8. Conteneurisation de l'application avec Docker.
 
 Des fonctionnalités complémentaires, notamment le suivi de la résolution des anomalies, l'enregistrement des interventions réalisées et les analyses avancées, pourront être intégrées dans les versions ultérieures.
 
@@ -151,18 +158,47 @@ L'objectif final est de faciliter le suivi des équipements et de fournir aux re
 
 ## 11. Installation et utilisation
 
+> **Remarque :** les procédures ci-dessous décrivent la cible de la version web. Elles sont vérifiées et ajustées au fil des sprints (voir `TASK.md`, tâches T09-008 et T10-009). Seuls les comportements réellement implémentés doivent y figurer.
+
 ### 11.1 Prérequis
 
-- Python 3.11 ou supérieur
+- Docker Engine et Docker Compose v2 (déploiement et exécution conteneurisée)
 - Git
+- Python 3.11 ou supérieur (uniquement pour le développement local sans conteneur)
 
-### 11.2 Installation en mode développement
+### 11.2 Lancement avec Docker
 
 ```bash
 # Cloner le dépôt
 git clone <url-du-depot>
 cd Inspection-manager
 
+# Créer le fichier de configuration local (ne jamais le versionner)
+cp .env.example .env
+# puis renseigner au minimum DJANGO_SECRET_KEY et DJANGO_ALLOWED_HOSTS
+
+# Construire l'image et démarrer l'application
+docker compose up --build -d
+
+# Appliquer les migrations de la base
+docker compose exec web python manage.py migrate
+```
+
+L'application est ensuite accessible dans un navigateur à l'adresse indiquée par la configuration (par défaut `http://localhost:8000`). Le port exact et l'application automatique ou manuelle des migrations au démarrage sont à confirmer lors du sprint 10.
+
+Commandes courantes :
+
+```bash
+docker compose logs -f web   # Consulter les journaux
+docker compose stop          # Arrêter l'application (les données sont conservées)
+docker compose up -d         # Redémarrer l'application
+```
+
+> **Attention :** `docker compose down -v` supprime les volumes, donc la base de données. Ne jamais l'exécuter sans sauvegarde préalable.
+
+### 11.3 Développement local sans Docker
+
+```bash
 # Créer l'environnement virtuel
 python -m venv .venv
 source .venv/bin/activate  # Linux/macOS
@@ -171,62 +207,82 @@ source .venv/bin/activate  # Linux/macOS
 # Installer les dépendances
 pip install -r requirements.txt
 
-# Lancer l'application
-python main.py
+# Initialiser la base et lancer le serveur de développement
+python manage.py migrate
+python manage.py runserver
 ```
 
-### 11.3 Première utilisation
+Le serveur de développement (`runserver`) ne doit pas être utilisé en production.
 
-Au premier lancement, l'application détecte qu'aucun compte administrateur n'existe et affiche l'écran d'initialisation :
+### 11.4 Première utilisation
+
+À la première connexion à l'application, si aucun compte administrateur n'existe, l'écran d'initialisation s'affiche :
 
 1. Saisir un nom d'utilisateur (3-50 caractères, alphanumérique + `_` `-`)
 2. Saisir un mot de passe (8-128 caractères, au moins 1 majuscule, 1 minuscule, 1 chiffre)
 3. Confirmer le mot de passe
 4. Valider pour créer le compte administrateur
 
-Une fois initialisé, l'écran de connexion s'affiche à chaque démarrage.
+Une fois initialisé, l'écran de connexion s'affiche pour tout accès et l'écran d'initialisation n'est plus accessible.
 
-### 11.4 Emplacement des données
+Ces règles de saisie sont celles retenues pour la version Desktop. Elles sont à confirmer pour la version web. Comme l'écran d'initialisation est accessible par le réseau tant qu'aucun administrateur n'existe, la manière de le protéger (accès restreint pendant la première mise en service, commande d'administration dans le conteneur ou autre) est à valider (voir T02-003).
 
-La base de données SQLite est stockée dans un répertoire persistant utilisateur :
+### 11.5 Configuration
 
-- **Linux** : `~/.local/share/InspectionManager/inspection_manager.db`
-- **Windows** : `%APPDATA%\InspectionManager\inspection_manager.db`
+La configuration est fournie par variables d'environnement (fichier `.env` non versionné). Noms de référence, à confirmer lors de l'implémentation :
 
-Ce répertoire est préservé lors des mises à jour de l'application.
+| Variable | Rôle |
+|---|---|
+| `DJANGO_SECRET_KEY` | Clé secrète Django (obligatoire, jamais versionnée) |
+| `DJANGO_DEBUG` | Mode débogage (doit être désactivé en production) |
+| `DJANGO_ALLOWED_HOSTS` | Noms d'hôtes autorisés |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | Origines de confiance pour les formulaires, si l'application est servie derrière un autre nom ou port |
+| `DATABASE_PATH` | Chemin du fichier SQLite (dans le conteneur : un emplacement du volume de données) |
 
-### 11.5 Sauvegarde et restauration
+Le fuseau horaire de l'application est à définir avec l'utilisateur.
 
-Un script de sauvegarde est fourni dans `scripts/backup_db.py` :
+### 11.6 Emplacement des données
+
+La base de données SQLite est stockée dans un volume Docker nommé, monté dans le conteneur (par exemple sous `/data/inspection_manager.db`). Elle n'est jamais incluse dans l'image.
+
+Ce volume est préservé lors des mises à jour de l'application (reconstruction de l'image, redémarrage du conteneur). Il n'est supprimé que par une action explicite sur les volumes.
+
+### 11.7 Sauvegarde et restauration
+
+Un script de sauvegarde est prévu dans `scripts/backup_db.py` et s'exécute dans le conteneur :
 
 ```bash
 # Créer une sauvegarde
-python scripts/backup_db.py backup
+docker compose exec web python scripts/backup_db.py backup
 
 # Lister les sauvegardes
-python scripts/backup_db.py list
+docker compose exec web python scripts/backup_db.py list
 
 # Restaurer une sauvegarde
-python scripts/backup_db.py restore /chemin/vers/sauvegarde.db
+docker compose exec web python scripts/backup_db.py restore /chemin/vers/sauvegarde.db
 ```
 
-Les sauvegardes sont stockées par défaut dans :
-- **Linux** : `~/.local/share/InspectionManager/backups/`
-- **Windows** : `%APPDATA%\InspectionManager\backups/`
+Les sauvegardes sont stockées par défaut dans le dossier `backups/` du volume de données. Une sauvegarde située dans le même volume que la base ne protège pas contre la perte de ce volume : copier régulièrement les sauvegardes en dehors de l'hôte ou du volume.
 
-### 11.6 Exportation Excel
+Le script existant dans le dépôt (version Desktop) doit être adapté et vérifié pour le conteneur (voir T09-006).
 
-Depuis l'historique des inspections, cliquer sur "📥 Exporter Excel" pour générer un fichier `.xlsx` contenant les inspections filtrées avec :
+### 11.8 Exportation Excel
+
+Depuis l'historique des inspections, cliquer sur "📥 Exporter Excel" pour télécharger un fichier `.xlsx` contenant les inspections filtrées avec :
 - Mise en forme conditionnelle selon la criticité
 - Filtres automatiques
 - Ligne d'en-tête gelée
 - Protection contre l'injection de formules
 
-### 11.7 Limites connues
+Le fichier est généré en mémoire et envoyé au navigateur ; le serveur n'y écrit pas de fichier.
 
-- L'application ne gère qu'un seul compte administrateur (pas de multi-utilisateurs).
-- Les graphiques Matplotlib utilisent le backend 'Agg' (non interactif).
-- Pas de synchronisation réseau ou cloud dans cette version.
+### 11.9 Limites connues
+
+- L'application ne gère qu'un seul compte administrateur (pas de multi-utilisateurs ni de rôles).
+- Les graphiques Matplotlib utilisent le backend 'Agg' (non interactif) et sont générés côté serveur.
+- SQLite limite les accès concurrents en écriture : l'application est destinée à un usage de faible volumétrie, avec une seule instance.
+- Pas de haute disponibilité, de montée en charge horizontale ni de synchronisation cloud dans cette version.
+- Le chiffrement des échanges (HTTPS) n'est pas fourni par l'application : il dépend du déploiement (à définir).
 - L'export Excel ne prend pas en charge les images ou graphiques embarqués.
 
 ---
@@ -235,44 +291,56 @@ Depuis l'historique des inspections, cliquer sur "📥 Exporter Excel" pour gén
 
 ### 12.1 Structure du projet
 
+Structure cible, à confirmer à l'implémentation :
+
 ```
 Inspection-manager/
-├── app/                    # Code source principal
-│   ├── application/        # Services applicatifs (DTO, Services)
-│   ├── config/             # Configuration
-│   ├── domain/             # Modèles métier (Entités, Exceptions)
-│   ├── infrastructure/     # Accès données, Sécurité, Logging
-│   ├── presentation/       # Interface PyQt6 (Fenêtres, Widgets)
-│   └── integrations/       # Intégrations externes (Charts, Excel)
-├── tests/
-│   ├── unit/               # Tests unitaires (269 tests)
-│   └── integration/        # Tests d'intégration (10 tests)
-├── scripts/                # Scripts utilitaires (backup)
-├── packaging/              # Configuration PyInstaller (futur)
-├── main.py                 # Point d'entrée
+├── config/                 # Projet Django (settings, urls, wsgi)
+├── apps/                   # Applications Django par domaine fonctionnel
+│   ├── core/               # Éléments partagés (exceptions métier, utilitaires)
+│   ├── accounts/           # Authentification, initialisation de l'administrateur
+│   ├── branches/           # Gestion des branches
+│   ├── machines/           # Gestion des machines
+│   ├── inspections/        # Inspections, anomalies, historique et recherche
+│   ├── dashboard/          # Indicateurs et graphiques
+│   └── exports/            # Exportation Excel
+├── integrations/           # Adaptateurs de sortie (charts Matplotlib, excel OpenPyXL)
+├── templates/              # Gabarits communs
+├── static/                 # Fichiers statiques
+├── tests/                  # Tests transverses (parcours, conteneur)
+├── scripts/                # Scripts utilitaires (sauvegarde)
+├── Dockerfile              # Image de l'application
+├── docker-compose.yml      # Exécution et volumes
+├── .dockerignore
+├── .env.example            # Modèle de configuration (sans secret)
+├── manage.py               # Point d'entrée Django
 ├── requirements.txt        # Dépendances Python
 └── README.md               # Ce fichier
 ```
+
+Chaque application Django contient ses propres modèles, formulaires, vues, gabarits, services et tests (voir `ARCHITECTURE.md`).
 
 ### 12.2 Lancer les tests
 
 ```bash
 # Tous les tests
-pytest tests/
+python -m pytest
 
-# Tests unitaires uniquement
-pytest tests/unit/
-
-# Tests d'intégration uniquement
-pytest tests/integration/
+# Tests d'un domaine
+python -m pytest apps/branches
 
 # Avec couverture
-pytest --cov=app tests/
+python -m pytest --cov=apps
+
+# Dans le conteneur
+docker compose run --rm web python -m pytest
 ```
+
+Les tests utilisent une base de test distincte et ne touchent jamais la base réelle.
 
 ### 12.3 Architecture
 
 L'application suit une architecture en couches stricte :
-1. **Présentation** (PyQt6) → 2. **Services applicatifs** → 3. **Domaine** (Entités, Exceptions) → 4. **Infrastructure** (Repositories, SQLAlchemy) → 5. **SQLite**
+1. **Interface web** (vues, gabarits, formulaires Django) → 2. **Services applicatifs** → 3. **Métier** (règles) → 4. **Accès aux données** (repositories, ORM Django) → 5. **SQLite**
 
-Les dépendances ne vont que dans un sens (haut vers bas). Chaque couche est testable indépendamment grâce à l'injection de dépendances via des factories de session.
+Les dépendances ne vont que dans un sens (haut vers bas). Chaque couche est testable indépendamment des vues et des gabarits.
