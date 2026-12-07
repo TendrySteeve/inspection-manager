@@ -56,18 +56,18 @@ Ces points ne sont pas précisés dans le README. Hypothèse retenue indiquée ;
 
 ## Phase 1 - Authentification (`apps/accounts`)
 
-- [ ] **T-010** Créer l'application `accounts` et brancher ses URL
-  - Responsable : à assigner · Dépend de : T-002
-- [ ] **T-011** Pages de connexion et de déconnexion (identifiant + mot de passe)
-  - Responsable : à assigner · Dépend de : T-006, T-010
-- [ ] **T-012** Protéger toutes les pages (sauf connexion) pour les utilisateurs authentifiés
-  - Responsable : à assigner · Dépend de : T-011
+- [x] **T-010** Créer l'application `accounts` et brancher ses URL
+  - Responsable : agent IA · Dépend de : T-002
+- [x] **T-011** Pages de connexion et de déconnexion (identifiant + mot de passe)
+  - Responsable : agent IA · Dépend de : T-006, T-010
+- [x] **T-012** Protéger toutes les pages (sauf connexion) pour les utilisateurs authentifiés
+  - Responsable : agent IA · Dépend de : T-011
 - [ ] **T-013** Appliquer les permissions définies en D-02
   - Responsable : à assigner · Dépend de : T-012, D-02
 - [ ] **T-014** Documenter et tester la création du compte administrateur initial (`createsuperuser`)
   - Responsable : à assigner · Dépend de : T-011
-- [ ] **T-015** Tests : connexion réussie/échouée, accès refusé sans authentification
-  - Responsable : à assigner · Dépend de : T-012
+- [x] **T-015** Tests : connexion réussie/échouée, accès refusé sans authentification
+  - Responsable : agent IA · Dépend de : T-012
 
 ## Phase 2 - Gestion des branches (`apps/branches`)
 
