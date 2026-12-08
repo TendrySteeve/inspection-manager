@@ -7,9 +7,9 @@ class TimeStampedModel(models.Model):
     Toutes les entités du projet doivent hériter de cette classe.
     """
 
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Créé le")
-    updated_at = models.DateTimeField(auto_now=True, verbose_name="Mis à jour le")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Créé le')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Mis à jour le')
 
     class Meta:
         abstract = True
-        ordering = ("-created_at",)
+        ordering = ('-created_at',)

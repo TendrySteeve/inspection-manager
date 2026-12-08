@@ -23,9 +23,9 @@ class LoginRequiredMiddleware:
         self.get_response = get_response
         # Préfixes exemptés (chemins statiques)
         self.exempt_prefixes = [
-            "/admin",  # Couvre /admin et /admin/
-            "/static/",
-            "/media/",
+            '/admin',  # Couvre /admin et /admin/
+            '/static/',
+            '/media/',
         ]
         # Chemins exemptés exacts (calculés paresseusement via __call__)
         self._exempt_paths = None
@@ -34,9 +34,9 @@ class LoginRequiredMiddleware:
         """Calcule les chemins exemptés une seule fois (au premier appel)."""
         if self._exempt_paths is None:
             self._exempt_paths = {
-                reverse("accounts:login"),
-                reverse("accounts:logout"),
-                reverse("health_check"),
+                reverse('accounts:login'),
+                reverse('accounts:logout'),
+                reverse('health_check'),
             }
         return self._exempt_paths
 
@@ -55,7 +55,7 @@ class LoginRequiredMiddleware:
 
         # Vérifier l'authentification
         if not request.user.is_authenticated:
-            login_url = reverse("accounts:login")
-            return redirect(f"{login_url}?next={path}")
+            login_url = reverse('accounts:login')
+            return redirect(f'{login_url}?next={path}')
 
         return self.get_response(request)

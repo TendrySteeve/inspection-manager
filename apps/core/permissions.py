@@ -32,7 +32,7 @@ class SuperuserRequiredMixin(AccessMixin):
         if not request.user.is_authenticated:
             return self.handle_no_permission()
         if not request.user.is_superuser:
-            raise PermissionDenied("Accès réservé aux administrateurs.")
+            raise PermissionDenied('Accès réservé aux administrateurs.')
         return super().dispatch(request, *args, **kwargs)
 
 
@@ -46,5 +46,5 @@ class DeletePermissionMixin(AccessMixin):
         if not request.user.is_authenticated:
             return self.handle_no_permission()
         if not request.user.is_superuser:
-            raise PermissionDenied("Seul un administrateur peut supprimer.")
+            raise PermissionDenied('Seul un administrateur peut supprimer.')
         return super().dispatch(request, *args, **kwargs)

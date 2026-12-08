@@ -1,0 +1,162 @@
+"""
+Vues pour l'application inspections.
+"""
+
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import ValidationError
+from django.http import HttpResponseRedirect
+from django.urls import reverse_lazy
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+
+from apps.core.permissions import AuthenticatedReadWriteMixin
+from apps.inspections.forms import InspectionCreateForm, InspectionUpdateForm
+from apps.inspections.models import Inspection
+from apps.inspections.selectors import inspection_get, inspection_list
+from apps.inspections.services import create_inspection, delete_inspection, update_inspection
+
+
+class InspectionListView(LoginRequiredMixin, AuthenticatedReadWriteMixin, ListView):
+    """Affiche la liste des inspections avec filtres."""
+
+    model = Inspection
+    template_name = 'inspections/inspection_list.html'
+    context_object_name = 'inspections'
+    paginate_by = 20
+
+    def get_queryset(self):
+        filters = {}
+        machine = self.request.GET.get('machine')
+        if machine:
+            filters['machine'] = machine
+        branch = self.request.GET.get('branch')
+        if branch:
+            filters['branch'] = branch
+        date_from = self.request.GET.get('date_from')
+        if date_from:
+            filters['date_from'] = date_from
+        date_to = self.request.GET.get('date_to')
+        if date_to:
+            filters['date_to'] = date_to
+        criticality = self.request.GET.get('criticality')
+        if criticality:
+            filters['criticality'] = criticality
+        has_anomaly = self.request.GET.get('has_anomaly')
+        if has_anomaly:
+            filters['has_anomaly'] = has_anomaly == 'true'
+        search = self.request.GET.get('search')
+        if search:
+            filters['search'] = search
+        return inspection_list(filters)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        from apps.branches.models import Branch
+        from apps.machines.models import Machine
+
+        context['machines'] = Machine.objects.select_related('branch').order_by(
+            'branch__name', 'name'
+        )
+        context['branches'] = Branch.objects.all().order_by('name')
+        context['criticalities'] = Inspection.Criticality.choices
+        context['selected_machine'] = self.request.GET.get('machine', '')
+        context['selected_branch'] = self.request.GET.get('branch', '')
+        context['date_from'] = self.request.GET.get('date_from', '')
+        context['date_to'] = self.request.GET.get('date_to', '')
+        context['selected_criticality'] = self.request.GET.get('criticality', '')
+        context['selected_has_anomaly'] = self.request.GET.get('has_anomaly', '')
+        context['search_query'] = self.request.GET.get('search', '')
+        return context
+
+
+class InspectionDetailView(LoginRequiredMixin, AuthenticatedReadWriteMixin, DetailView):
+    """Affiche le détail d'une inspection."""
+
+    model = Inspection
+    template_name = 'inspections/inspection_detail.html'
+    context_object_name = 'inspection'
+    pk_url_kwarg = 'pk'
+
+    def get_object(self, queryset=None):
+        pk = self.kwargs.get(self.pk_url_kwarg)
+        inspection = inspection_get(pk)
+        if inspection is None:
+            from django.http import Http404
+
+            raise Http404('Inspection non trouvée')
+        return inspection
+
+
+class InspectionCreateView(LoginRequiredMixin, AuthenticatedReadWriteMixin, CreateView):
+    """Crée une nouvelle inspection."""
+
+    model = Inspection
+    form_class = InspectionCreateForm
+    template_name = 'inspections/inspection_form.html'
+    success_url = reverse_lazy('inspections:inspection_list')
+
+    def form_valid(self, form):
+        try:
+            create_inspection(
+                machine=form.cleaned_data['machine'],
+                inspection_date=form.cleaned_data['inspection_date'],
+                inspection_time=form.cleaned_data['inspection_time'],
+                anomaly=form.cleaned_data['anomaly'],
+                criticality=form.cleaned_data['criticality'],
+                estimated_intervention_minutes=form.cleaned_data['estimated_intervention_minutes'],
+                comment=form.cleaned_data['comment'],
+                created_by=self.request.user,
+            )
+            messages.success(self.request, 'Inspection créée avec succès.')
+            return HttpResponseRedirect(self.success_url)
+        except ValidationError as e:
+            form.add_error(None, e)
+            return self.form_invalid(form)
+
+
+class InspectionUpdateView(LoginRequiredMixin, AuthenticatedReadWriteMixin, UpdateView):
+    """Modifie une inspection existante."""
+
+    model = Inspection
+    form_class = InspectionUpdateForm
+    template_name = 'inspections/inspection_form.html'
+    pk_url_kwarg = 'pk'
+
+    def get_success_url(self):
+        return self.object.get_absolute_url()
+
+    def form_valid(self, form):
+        try:
+            update_inspection(
+                inspection=self.object,
+                machine=form.cleaned_data['machine'],
+                inspection_date=form.cleaned_data['inspection_date'],
+                inspection_time=form.cleaned_data['inspection_time'],
+                anomaly=form.cleaned_data['anomaly'],
+                criticality=form.cleaned_data['criticality'],
+                estimated_intervention_minutes=form.cleaned_data['estimated_intervention_minutes'],
+                comment=form.cleaned_data['comment'],
+            )
+            messages.success(self.request, 'Inspection modifiée avec succès.')
+            return HttpResponseRedirect(self.get_success_url())
+        except ValidationError as e:
+            form.add_error(None, e)
+            return self.form_invalid(form)
+
+
+class InspectionDeleteView(LoginRequiredMixin, AuthenticatedReadWriteMixin, DeleteView):
+    """Supprime une inspection."""
+
+    model = Inspection
+    template_name = 'inspections/inspection_confirm_delete.html'
+    pk_url_kwarg = 'pk'
+    success_url = reverse_lazy('inspections:inspection_list')
+
+    def form_valid(self, form):
+        try:
+            delete_inspection(inspection=self.object)
+            messages.success(self.request, 'Inspection supprimée avec succès.')
+            return HttpResponseRedirect(self.get_success_url())
+        except Exception as e:
+            messages.error(self.request, f'Erreur lors de la suppression : {e}')
+            return self.form_invalid(form)

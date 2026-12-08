@@ -1,1 +1,1 @@
-default_app_config = "apps.branches.apps.BranchesConfig"
+default_app_config = 'apps.branches.apps.BranchesConfig'

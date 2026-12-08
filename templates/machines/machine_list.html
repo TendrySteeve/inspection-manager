@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Liste des machines" %}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold text-gray-900">{% trans "Machines" %}</h1>
+        <a href="{% url 'machines:machine_create' %}" class="btn btn-primary">
+            {% trans "Nouvelle machine" %}
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} mb-4">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Formulaire de filtres -->
+    <div class="card mb-6">
+        <div class="card-body">
+            <form method="get" class="flex flex-col md:flex-row gap-4">
+                <div class="flex-1">
+                    <label for="search" class="form-label">{% trans "Recherche" %}</label>
+                    <input type="text" name="search" id="search" class="form-input"
+                           value="{{ search_query }}" placeholder="{% trans 'Nom ou référence' %}">
+                </div>
+                <div class="flex-1">
+                    <label for="branch" class="form-label">{% trans "Branche" %}</label>
+                    <select name="branch" id="branch" class="form-select">
+                        <option value="">{% trans "Toutes les branches" %}</option>
+                        {% for branch in branches %}
+                            <option value="{{ branch.pk }}" {% if branch.pk|stringformat:"s" == selected_branch %}selected{% endif %}>
+                                {{ branch.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="flex items-end gap-2">
+                    <button type="submit" class="btn btn-primary">{% trans "Filtrer" %}</button>
+                    <a href="{% url 'machines:machine_list' %}" class="btn btn-secondary">{% trans "Réinitialiser" %}</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            {% if machines %}
+                <div class="overflow-x-auto">
+                    <table class="table table-striped w-full">
+                        <thead>
+                            <tr class="bg-gray-50">
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{% trans "Nom" %}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{% trans "Référence" %}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{% trans "Branche" %}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{% trans "Description" %}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{% trans "Créée le" %}</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{% trans "Actions" %}</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            {% for machine in machines %}
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3 text-sm font-medium text-gray-900">
+                                        <a href="{{ machine.get_absolute_url }}" class="text-primary-600 hover:text-primary-900">
+                                            {{ machine.name }}
+                                        </a>
+                                    </td>
+                                    <td class="px-4 py-3 text-sm text-gray-700 font-mono">{{ machine.reference }}</td>
+                                    <td class="px-4 py-3 text-sm text-gray-700">
+                                        <a href="{% url 'machines:machine_list' %}?branch={{ machine.branch.pk }}" class="text-primary-600 hover:text-primary-900">
+                                            {{ machine.branch.name }}
+                                        </a>
+                                    </td>
+                                    <td class="px-4 py-3 text-sm text-gray-700">
+                                        {{ machine.description|truncatechars:100|default:"—" }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm text-gray-700">
+                                        {{ machine.created_at|date:"d/m/Y H:i" }}
+                                    </td>
+                                    <td class="px-4 py-3 text-sm">
+                                        <a href="{{ machine.get_absolute_url }}" class="text-primary-600 hover:text-primary-900 mr-3">
+                                            {% trans "Voir" %}
+                                        </a>
+                                        <a href="{{ machine.get_update_url }}" class="text-primary-600 hover:text-primary-900 mr-3">
+                                            {% trans "Modifier" %}
+                                        </a>
+                                        <a href="{{ machine.get_delete_url }}" class="text-red-600 hover:text-red-900">
+                                            {% trans "Supprimer" %}
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if is_paginated %}
+                    <div class="px-4 py-3 flex items-center justify-between border-t border-gray-200">
+                        <div class="text-sm text-gray-700">
+                            {% trans "Page" %} {{ page_obj.number }} {% trans "sur" %} {{ paginator.num_pages }}
+                        </div>
+                        <div class="flex space-x-2">
+                            {% if page_obj.has_previous %}
+                                <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_branch %}&branch={{ selected_branch }}{% endif %}" class="btn btn-secondary btn-sm">
+                                    {% trans "Précédente" %}
+                                </a>
+                            {% endif %}
+                            {% if page_obj.has_next %}
+                                <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_branch %}&branch={{ selected_branch }}{% endif %}" class="btn btn-secondary btn-sm">
+                                    {% trans "Suivante" %}
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="p-8 text-center">
+                    <p class="text-gray-500 mb-4">{% trans "Aucune machine trouvée." %}</p>
+                    <a href="{% url 'machines:machine_create' %}" class="btn btn-primary">
+                        {% trans "Créer la première machine" %}
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

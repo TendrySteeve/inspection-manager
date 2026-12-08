@@ -25,11 +25,11 @@ Format :
 
 Ces points ne sont pas précisés dans le README. Hypothèse retenue indiquée ; cocher quand la décision est confirmée.
 
-- [ ] **D-01** Niveaux de criticité. Hypothèse : `LOW` (faible), `MEDIUM` (moyenne), `HIGH` (élevée), `CRITICAL` (critique).
+- [x] **D-01** Niveaux de criticité. Hypothèse : `LOW` (faible), `MEDIUM` (moyenne), `HIGH` (élevée), `CRITICAL` (critique).
 - [x] **D-02** Rôles et permissions. Hypothèse v1 : tout utilisateur authentifié peut lire/écrire ; seul l'administrateur gère les utilisateurs et peut supprimer.
-- [ ] **D-03** Une inspection sans anomalie est-elle autorisée ? Hypothèse : oui (anomalie et criticité vides).
-- [ ] **D-04** Unité du temps estimatif d'intervention. Hypothèse : minutes (`estimated_intervention_minutes`).
-- [ ] **D-05** Champs des branches et machines. Hypothèse : branche = `name` (unique) + `description` ; machine = `name`, `reference` (unique), `branch`, `description`.
+- [x] **D-03** Une inspection sans anomalie est-elle autorisée ? Hypothèse : oui (anomalie et criticité vides).
+- [x] **D-04** Unité du temps estimatif d'intervention. Hypothèse : minutes (`estimated_intervention_minutes`).
+- [x] **D-05** Champs des branches et machines. Hypothèse : branche = `name` (unique) + `description` ; machine = `name`, `reference` (unique), `branch`, `description`.
 - [ ] **D-06** Convention de langue. Hypothèse : identifiants en anglais, interface/commentaires/commits/documentation en français.
 - [ ] **D-07** Outillage qualité. Hypothèse : Ruff (lint + format), tests via `manage.py test`.
 
@@ -71,50 +71,50 @@ Ces points ne sont pas précisés dans le README. Hypothèse retenue indiquée ;
 
 ## Phase 2 - Gestion des branches (`apps/branches`)
 
-- [ ] **T-020** Modèle `Branch` + migration + enregistrement dans l'admin
-  - Responsable : à assigner · Dépend de : T-003, D-05
-- [ ] **T-021** Liste et détail des branches
-  - Responsable : à assigner · Dépend de : T-020, T-012
-- [ ] **T-022** Création et modification d'une branche (formulaire validé)
-  - Responsable : à assigner · Dépend de : T-021
-- [ ] **T-023** Tests des modèles, services, selectors et vues des branches
-  - Responsable : à assigner · Dépend de : T-022
+- [x] **T-020** Modèle `Branch` + migration + enregistrement dans l'admin
+  - Responsable : agent IA · Dépend de : T-003, D-05
+- [x] **T-021** Liste et détail des branches
+  - Responsable : agent IA · Dépend de : T-020, T-012
+- [x] **T-022** Création et modification d'une branche (formulaire validé)
+  - Responsable : agent IA · Dépend de : T-021
+- [x] **T-023** Tests des modèles, services, selectors et vues des branches
+  - Responsable : agent IA · Dépend de : T-022
 
 ## Phase 3 - Gestion des machines (`apps/machines`)
 
-- [ ] **T-030** Modèle `Machine` (FK `Branch`, `on_delete=PROTECT`) + migration + admin
-  - Responsable : à assigner · Dépend de : T-020, D-05
-- [ ] **T-031** Liste des machines avec filtre par branche et recherche par nom/référence
-  - Responsable : à assigner · Dépend de : T-030, T-012
-- [ ] **T-032** Création et modification d'une machine
-  - Responsable : à assigner · Dépend de : T-031
-- [ ] **T-033** Page détail d'une machine avec l'historique de ses inspections
-  - Responsable : à assigner · Dépend de : T-032, T-041
-- [ ] **T-034** Tests des modèles, services, selectors et vues des machines
-  - Responsable : à assigner · Dépend de : T-032
+- [x] **T-030** Modèle `Machine` (FK `Branch`, `on_delete=PROTECT`) + migration + admin
+  - Responsable : agent IA · Dépend de : T-020, D-05
+- [x] **T-031** Liste des machines avec filtre par branche et recherche par nom/référence
+  - Responsable : agent IA · Dépend de : T-030, T-012
+- [x] **T-032** Création et modification d'une machine
+  - Responsable : agent IA · Dépend de : T-031
+- [x] **T-033** Page détail d'une machine avec l'historique de ses inspections
+  - Responsable : agent IA · Dépend de : T-032, T-041
+- [x] **T-034** Tests des modèles, services, selectors et vues des machines
+  - Responsable : agent IA · Dépend de : T-032
 
 ## Phase 4 - Gestion des inspections (`apps/inspections`)
 
-- [ ] **T-040** Modèle `Inspection` (machine, date, heure, anomalie, criticité, temps estimatif, commentaire, `created_by`, horodatages) + migration + admin
-  - Responsable : à assigner · Dépend de : T-030, D-01, D-03, D-04
+- [x] **T-040** Modèle `Inspection` (machine, date, heure, anomalie, criticité, temps estimatif, commentaire, `created_by`, horodatages) + migration + admin
+  - Responsable : agent IA · Dépend de : T-030, D-01, D-03, D-04
   - Critères : criticité obligatoire si anomalie ; validation dans `clean()`
-- [ ] **T-041** Services `create_inspection`, `update_inspection`, `delete_inspection`
-  - Responsable : à assigner · Dépend de : T-040
-- [ ] **T-042** Formulaire de saisie d'une inspection (branche -> machine, date, heure, anomalie, criticité, temps, commentaire)
-  - Responsable : à assigner · Dépend de : T-041
-- [ ] **T-043** Vues création, modification, suppression (avec confirmation) et détail
-  - Responsable : à assigner · Dépend de : T-042
-- [ ] **T-044** Tests : règles de validation, services, vues, permissions
-  - Responsable : à assigner · Dépend de : T-043
+- [x] **T-041** Services `create_inspection`, `update_inspection`, `delete_inspection`
+  - Responsable : agent IA · Dépend de : T-040
+- [x] **T-042** Formulaire de saisie d'une inspection (branche -> machine, date, heure, anomalie, criticité, temps, commentaire)
+  - Responsable : agent IA · Dépend de : T-041
+- [x] **T-043** Vues création, modification, suppression (avec confirmation) et détail
+  - Responsable : agent IA · Dépend de : T-042
+- [x] **T-044** Tests : règles de validation, services, vues, permissions
+  - Responsable : agent IA · Dépend de : T-043
 
 ## Phase 5 - Historique, recherche et filtres
 
-- [ ] **T-050** Selector `list_inspections(filters)` : recherche par machine, filtres branche / période / criticité, tri, sans requêtes N+1
-  - Responsable : à assigner · Dépend de : T-040
-- [ ] **T-051** Page historique : tableau paginé, formulaire de filtres, conservation des filtres dans l'URL
-  - Responsable : à assigner · Dépend de : T-050, T-006
-- [ ] **T-052** Tests : chaque filtre, combinaison de filtres, pagination
-  - Responsable : à assigner · Dépend de : T-051
+- [x] **T-050** Selector `list_inspections(filters)` : recherche par machine, filtres branche / période / criticité, tri, sans requêtes N+1
+  - Responsable : agent IA · Dépend de : T-040
+- [x] **T-051** Page historique : tableau paginé, formulaire de filtres, conservation des filtres dans l'URL
+  - Responsable : agent IA · Dépend de : T-050, T-006
+- [x] **T-052** Tests : chaque filtre, combinaison de filtres, pagination
+  - Responsable : agent IA · Dépend de : T-051
 
 ## Phase 6 - Tableau de bord (`apps/dashboard`)
 

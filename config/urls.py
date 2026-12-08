@@ -11,12 +11,12 @@ from django.urls import include, path
 from config.views import HealthCheckView
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
-    path("health/", HealthCheckView.as_view(), name="health_check"),
+    path('admin/', admin.site.urls),
+    path('health/', HealthCheckView.as_view(), name='health_check'),
     # Applications
-    path("", include("apps.dashboard.urls")),
-    path("accounts/", include("apps.accounts.urls")),
-    path("branches/", include("apps.branches.urls")),
-    path("machines/", include("apps.machines.urls")),
-    path("inspections/", include("apps.inspections.urls")),
+    path('', include('apps.dashboard.urls')),
+    path('accounts/', include('apps.accounts.urls')),
+    path('branches/', include('apps.branches.urls')),
+    path('machines/', include('apps.machines.urls')),
+    path('inspections/', include('apps.inspections.urls')),
 ]

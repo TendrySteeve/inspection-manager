@@ -9,4 +9,4 @@ class HealthCheckView(View):
     """
 
     def get(self, request, *args, **kwargs):
-        return JsonResponse({"status": "ok"})
+        return JsonResponse({'status': 'ok'})

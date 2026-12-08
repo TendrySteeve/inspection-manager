@@ -3,4 +3,4 @@ from django.views.generic import TemplateView
 
 
 class DashboardIndexView(LoginRequiredMixin, TemplateView):
-    template_name = "dashboard/dashboard_index.html"
+    template_name = 'dashboard/dashboard_index.html'

@@ -1,1 +1,1 @@
-default_app_config = "apps.machines.apps.MachinesConfig"
+default_app_config = 'apps.machines.apps.MachinesConfig'

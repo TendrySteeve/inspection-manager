@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ branch.name }} - {% trans "Detail" %}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6">
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">{{ branch.name }}</h1>
+            <p class="text-gray-500 mt-1">{% trans "Detail de la branche" %}</p>
+        </div>
+        <div class="flex space-x-2">
+            <a href="{% url 'branches:branch_list' %}" class="btn btn-secondary">
+                {% trans "Retour a la liste" %}
+            </a>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} mb-4">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Informations principales -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="text-lg font-semibold">{% trans "Informations" %}</h2>
+            </div>
+            <div class="card-body">
+                <dl class="space-y-4">
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">{% trans "Nom" %}</dt>
+                        <dd class="mt-1 text-sm text-gray-900">{{ branch.name }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">{% trans "Description" %}</dt>
+                        <dd class="mt-1 text-sm text-gray-900">{{ branch.description|default:"&#8212;" }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">{% trans "Cree le" %}</dt>
+                        <dd class="mt-1 text-sm text-gray-900">{{ branch.created_at|date:"d/m/Y H:i" }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">{% trans "Modifie le" %}</dt>
+                        <dd class="mt-1 text-sm text-gray-900">{{ branch.updated_at|date:"d/m/Y H:i" }}</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+
+        <!-- Machines associees -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="text-lg font-semibold">{% trans "Machines associees" %}</h2>
+            </div>
+            <div class="card-body">
+                {% with machines=branch.machines.all %}
+                    {% if machines %}
+                        <ul class="space-y-2">
+                            {% for machine in machines %}
+                                <li class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                                    <span class="text-primary-600 font-medium">
+                                        {{ machine.name }}
+                                    </span>
+                                    <span class="text-sm text-gray-500">{{ machine.reference }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-gray-500 text-center py-4">{% trans "Aucune machine associee a cette branche." %}</p>
+                    {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

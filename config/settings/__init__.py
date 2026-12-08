@@ -8,9 +8,9 @@ Utilise DJANGO_SETTINGS_MODULE pour choisir :
 
 import os
 
-ENV = os.environ.get("DJANGO_SETTINGS_MODULE", "config.settings.dev")
+ENV = os.environ.get('DJANGO_SETTINGS_MODULE', 'config.settings.dev')
 
-if ENV == "config.settings.prod":
+if ENV == 'config.settings.prod':
     from .prod import *
 else:
     from .dev import *

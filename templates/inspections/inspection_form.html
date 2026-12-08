@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}
+    {% if object %}{% trans "Modifier l'inspection" %}{% else %}{% trans "Nouvelle inspection" %}{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6">
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-gray-900">
+            {% if object %}{% trans "Modifier l'inspection" %}{% else %}{% trans "Nouvelle inspection" %}{% endif %}
+        </h1>
+        <p class="text-gray-500 mt-1">
+            {% if object %}
+                {% trans "Modifiez les informations de l'inspection" %}
+            {% else %}
+                {% trans "Enregistrez une nouvelle inspection" %}
+            {% endif %}
+        </p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} mb-4">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card">
+        <div class="card-body">
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-error mb-4">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="space-y-6">
+                    <!-- Machine -->
+                    <div>
+                        <label for="{{ form.machine.id_for_label }}" class="form-label">
+                            {{ form.machine.label }}
+                            {% if form.machine.field.required %}<span class="text-red-500 ml-1">*</span>{% endif %}
+                        </label>
+                        {{ form.machine }}
+                        {% if form.machine.help_text %}
+                            <p class="form-help-text mt-1">{{ form.machine.help_text }}</p>
+                        {% endif %}
+                        {% if form.machine.errors %}
+                            <div class="form-error mt-1">
+                                {% for error in form.machine.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Date d'inspection -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="{{ form.inspection_date.id_for_label }}" class="form-label">
+                                {{ form.inspection_date.label }}
+                                {% if form.inspection_date.field.required %}<span class="text-red-500 ml-1">*</span>{% endif %}
+                            </label>
+                            {{ form.inspection_date }}
+                            {% if form.inspection_date.help_text %}
+                                <p class="form-help-text mt-1">{{ form.inspection_date.help_text }}</p>
+                            {% endif %}
+                            {% if form.inspection_date.errors %}
+                                <div class="form-error mt-1">
+                                    {% for error in form.inspection_date.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Heure d'inspection -->
+                        <div>
+                            <label for="{{ form.inspection_time.id_for_label }}" class="form-label">
+                                {{ form.inspection_time.label }}
+                                {% if form.inspection_time.field.required %}<span class="text-red-500 ml-1">*</span>{% endif %}
+                            </label>
+                            {{ form.inspection_time }}
+                            {% if form.inspection_time.help_text %}
+                                <p class="form-help-text mt-1">{{ form.inspection_time.help_text }}</p>
+                            {% endif %}
+                            {% if form.inspection_time.errors %}
+                                <div class="form-error mt-1">
+                                    {% for error in form.inspection_time.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Anomalie -->
+                    <div>
+                        <label for="{{ form.anomaly.id_for_label }}" class="form-label">
+                            {{ form.anomaly.label }}
+                        </label>
+                        {{ form.anomaly }}
+                        {% if form.anomaly.help_text %}
+                            <p class="form-help-text mt-1">{{ form.anomaly.help_text }}</p>
+                        {% endif %}
+                        {% if form.anomaly.errors %}
+                            <div class="form-error mt-1">
+                                {% for error in form.anomaly.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Criticité -->
+                    <div>
+                        <label for="{{ form.criticality.id_for_label }}" class="form-label">
+                            {{ form.criticality.label }}
+                        </label>
+                        {{ form.criticality }}
+                        {% if form.criticality.help_text %}
+                            <p class="form-help-text mt-1">{{ form.criticality.help_text }}</p>
+                        {% endif %}
+                        {% if form.criticality.errors %}
+                            <div class="form-error mt-1">
+                                {% for error in form.criticality.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Temps estimatif d'intervention et Commentaire -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="{{ form.estimated_intervention_minutes.id_for_label }}" class="form-label">
+                                {{ form.estimated_intervention_minutes.label }}
+                            </label>
+                            {{ form.estimated_intervention_minutes }}
+                            {% if form.estimated_intervention_minutes.help_text %}
+                                <p class="form-help-text mt-1">{{ form.estimated_intervention_minutes.help_text }}</p>
+                            {% endif %}
+                            {% if form.estimated_intervention_minutes.errors %}
+                                <div class="form-error mt-1">
+                                    {% for error in form.estimated_intervention_minutes.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div>
+                            <label for="{{ form.comment.id_for_label }}" class="form-label">
+                                {{ form.comment.label }}
+                            </label>
+                            {{ form.comment }}
+                            {% if form.comment.help_text %}
+                                <p class="form-help-text mt-1">{{ form.comment.help_text }}</p>
+                            {% endif %}
+                            {% if form.comment.errors %}
+                                <div class="form-error mt-1">
+                                    {% for error in form.comment.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3 mt-6 pt-4 border-t border-gray-200">
+                    <a href="{% url 'inspections:inspection_list' %}" class="btn btn-secondary">
+                        {% trans "Annuler" %}
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        {% if object %}{% trans "Enregistrer" %}{% else %}{% trans "Créer" %}{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
