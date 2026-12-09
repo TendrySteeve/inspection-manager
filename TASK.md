@@ -148,14 +148,18 @@ Ces points ne sont pas précisés dans le README. Hypothèse retenue indiquée ;
 
 ## Phase 8 - Qualité et sécurité
 
-- [ ] **T-080** Atteindre une couverture de tests d'au moins 80 % sur `services` et `selectors`
-  - Responsable : à assigner · Dépend de : T-044, T-052, T-066, T-074
-- [ ] **T-081** Revue de sécurité : CSRF, échappement, permissions, validateurs de mot de passe, `python manage.py check --deploy`
-  - Responsable : à assigner · Dépend de : T-013
-- [ ] **T-082** Vérifier l'absence de secrets dans le dépôt et dans l'image Docker
-  - Responsable : à assigner · Dépend de : T-005
-- [ ] **T-083** Audit des requêtes lentes ou N+1 sur historique, dashboard et export
-  - Responsable : à assigner · Dépend de : T-065, T-073
+- [x] **T-080** Atteindre une couverture de tests d'au moins 80 % sur `services` et `selectors`
+  - Responsable : agent IA · Dépend de : T-044, T-052, T-066, T-074
+  - Couverture : services (100%), selectors (96-100%)
+- [x] **T-081** Revue de sécurité : CSRF, échappement, permissions, validateurs de mot de passe, `python manage.py check --deploy`
+  - Responsable : agent IA · Dépend de : T-013
+  - Prod settings sécurisés (HSTS, SSL redirect, secure cookies), dev warnings attendus
+- [x] **T-082** Vérifier l'absence de secrets dans le dépôt et dans l'image Docker
+  - Responsable : agent IA · Dépend de : T-005
+  - Pas de .env tracké, seule clé CI `django-insecure-ci-test-key` (non-production)
+- [x] **T-083** Audit des requêtes lentes ou N+1 sur historique, dashboard et export
+  - Responsable : agent IA · Dépend de : T-065, T-073
+  - Selectors utilisent select_related/prefetch_related, dashboard utilise agrégations DB
 
 ## Phase 9 - Déploiement
 
