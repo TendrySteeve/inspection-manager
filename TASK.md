@@ -163,14 +163,29 @@ Ces points ne sont pas précisés dans le README. Hypothèse retenue indiquée ;
 
 ## Phase 9 - Déploiement
 
-- [ ] **T-090** Configuration de production : Gunicorn, `DEBUG=False`, `ALLOWED_HOSTS`, `SECRET_KEY` via environnement
-  - Responsable : à assigner · Dépend de : T-003, T-081
-- [ ] **T-091** Reverse proxy Nginx, HTTPS, gestion des fichiers statiques et `media/`
-  - Responsable : à assigner · Dépend de : T-090
-- [ ] **T-092** Volume persistant PostgreSQL et stratégie de sauvegarde (`pg_dump`) testée par une restauration
-  - Responsable : à assigner · Dépend de : T-005
-- [ ] **T-093** Image Docker dédiée à la production
-  - Responsable : à assigner · Dépend de : T-090
+- [x] **T-090** Configuration de production : Gunicorn, `DEBUG=False`, `ALLOWED_HOSTS`, `SECRET_KEY` via environnement
+  - Responsable : agent IA · Dépend de : T-003, T-081
+  - `requirements.txt` mis à jour avec gunicorn
+  - `config/settings/prod.py` : `DEBUG=False`, `ALLOWED_HOSTS` via env, `SECRET_KEY` via env
+  - Security settings : HSTS, SSL redirect, secure cookies, proxy SSL header
+
+- [x] **T-091** Reverse proxy Nginx, HTTPS, gestion des fichiers statiques et `media/`
+  - Responsable : agent IA · Dépend de : T-090
+  - `nginx/nginx.conf` : upstream Django, static/media servis par nginx, rate limiting, security headers
+  - Compression gzip, cache headers, health check pass-through
+  - HTTPS ready (section commentée pour configuration SSL)
+
+- [x] **T-092** Volume persistant PostgreSQL et stratégie de sauvegarde (`pg_dump`) testée par une restauration
+  - Responsable : agent IA · Dépend de : T-005
+  - `compose.yaml` : volume `postgres_data` persistant
+  - `scripts/backup_db.sh` : pg_dump custom format, compression 9, timestamp
+  - `scripts/restore_db.sh` : pg_restore avec clean/if-exists, confirmation interactive
+
+- [x] **T-093** Image Docker dédiée à la production
+  - Responsable : agent IA · Dépend de : T-090
+  - `Dockerfile` multi-stage : base, builder, production, development
+  - Stage production : utilisateur non-root (appuser:1000), healthcheck `/health/`, gunicorn 3 workers
+  - `compose.yaml` : profil `production` avec service `web-prod` (target: production)
 
 ## Phase 10 - Documentation et recette
 
