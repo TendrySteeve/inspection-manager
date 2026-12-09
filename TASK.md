@@ -118,20 +118,20 @@ Ces points ne sont pas précisés dans le README. Hypothèse retenue indiquée ;
 
 ## Phase 6 - Tableau de bord (`apps/dashboard`)
 
-- [ ] **T-060** Créer l'application `dashboard` et ses selectors d'agrégation (ORM : `Count`, `Avg`, `Sum`, `TruncMonth`)
-  - Responsable : à assigner · Dépend de : T-040
-- [ ] **T-061** Indicateurs : nombre total d'inspections, nombre d'anomalies
-  - Responsable : à assigner · Dépend de : T-060
-- [ ] **T-062** Répartition des anomalies par criticité et des inspections par branche
-  - Responsable : à assigner · Dépend de : T-060
-- [ ] **T-063** Machines ayant le plus d'anomalies (classement)
-  - Responsable : à assigner · Dépend de : T-060
-- [ ] **T-064** Évolution des inspections par période et analyse des temps estimatifs d'intervention
-  - Responsable : à assigner · Dépend de : T-060
-- [ ] **T-065** Intégrer Chart.js (fichier local dans `static/`), données transmises avec `json_script`
-  - Responsable : à assigner · Dépend de : T-061, T-062, T-063, T-064
-- [ ] **T-066** Tests des selectors de statistiques (jeux de données connus)
-  - Responsable : à assigner · Dépend de : T-064
+- [x] **T-060** Créer l'application `dashboard` et ses selectors d'agrégation (ORM : `Count`, `Avg`, `Sum`, `TruncMonth`)
+  - Responsable : agent IA · Dépend de : T-040
+- [x] **T-061** Indicateurs : nombre total d'inspections, nombre d'anomalies
+  - Responsable : agent IA · Dépend de : T-060
+- [x] **T-062** Répartition des anomalies par criticité et des inspections par branche
+  - Responsable : agent IA · Dépend de : T-060
+- [x] **T-063** Machines ayant le plus d'anomalies (classement)
+  - Responsable : agent IA · Dépend de : T-060
+- [x] **T-064** Évolution des inspections par période et analyse des temps estimatifs d'intervention
+  - Responsable : agent IA · Dépend de : T-060
+- [x] **T-065** Intégrer Chart.js (fichier local dans `static/`), données transmises avec `json_script`
+  - Responsable : agent IA · Dépend de : T-061, T-062, T-063, T-064
+- [x] **T-066** Tests des selectors de statistiques (jeux de données connus)
+  - Responsable : agent IA · Dépend de : T-064
 
 ## Phase 7 - Exportation Excel
 

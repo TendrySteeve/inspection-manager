@@ -1,60 +1,434 @@
 {% extends "base.html" %}
+{% load i18n static %}
 
-{% block title %}Tableau de bord - Inspection Manager{% endblock %}
+{% block title %}{% trans "Tableau de bord" %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <div>
-        <h1 class="page-title">Tableau de bord</h1>
-        <p class="page-subtitle">Vue d'ensemble des inspections et anomalies</p>
+<div class="container mx-auto px-4 py-6">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold text-gray-900">{% trans "Tableau de bord" %}</h1>
+        <a href="{% url 'inspections:inspection_list' %}" class="btn btn-secondary">
+            {% trans "Voir l'historique" %}
+        </a>
     </div>
-</div>
 
-<div class="grid grid-4">
-    <div class="stat-card">
-        <div class="stat-value">0</div>
-        <div class="stat-label">Total inspections</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-value">0</div>
-        <div class="stat-label">Anomalies détectées</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-value">0</div>
-        <div class="stat-label">Machines surveillées</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-value">0</div>
-        <div class="stat-label">Branches actives</div>
-    </div>
-</div>
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} mb-4">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
 
-<div class="grid grid-2" style="margin-top: 2rem;">
-    <div class="card">
-        <div class="card-header">
-            <h2 class="card-title">Actions rapides</h2>
-        </div>
+    <!-- Formulaire de filtres -->
+    <div class="card mb-6">
         <div class="card-body">
-            <div class="action-buttons">
-                {# Boutons ajoutés au fur et à mesure de l'implémentation #}
-                {# <a href="{% url 'inspections:inspection_create' %}" class="btn btn-primary">Nouvelle inspection</a> #}
-                {# <a href="{% url 'inspections:inspection_list' %}" class="btn btn-secondary">Voir l'historique</a> #}
-                {# <a href="{% url 'machines:machine_list' %}" class="btn btn-secondary">Gérer les machines</a> #}
-                {# <a href="{% url 'branches:branch_list' %}" class="btn btn-secondary">Gérer les branches</a> #}
+            <form method="get" class="flex flex-col md:flex-row gap-4">
+                <div class="flex-1">
+                    <label for="branch" class="form-label">{% trans "Branche" %}</label>
+                    <select name="branch" id="branch" class="form-select">
+                        <option value="">{% trans "Toutes les branches" %}</option>
+                        {% for branch in branches %}
+                            <option value="{{ branch.pk }}" {% if branch.pk|stringformat:"s" == selected_branch %}selected{% endif %}>
+                                {{ branch.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="flex-1">
+                    <label for="machine" class="form-label">{% trans "Machine" %}</label>
+                    <select name="machine" id="machine" class="form-select">
+                        <option value="">{% trans "Toutes les machines" %}</option>
+                        {% for machine in machines %}
+                            <option value="{{ machine.pk }}" {% if machine.pk|stringformat:"s" == selected_machine %}selected{% endif %}>
+                                {{ machine.name }} ({{ machine.reference }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="flex-1">
+                    <label for="date_from" class="form-label">{% trans "Date début" %}</label>
+                    <input type="date" name="date_from" id="date_from" class="form-input"
+                           value="{{ date_from }}">
+                </div>
+                <div class="flex-1">
+                    <label for="date_to" class="form-label">{% trans "Date fin" %}</label>
+                    <input type="date" name="date_to" id="date_to" class="form-input"
+                           value="{{ date_to }}">
+                </div>
+                <div class="flex items-end gap-2">
+                    <button type="submit" class="btn btn-primary">{% trans "Filtrer" %}</button>
+                    <a href="{% url 'dashboard:dashboard_index' %}" class="btn btn-secondary">{% trans "Réinitialiser" %}</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Indicateurs principaux (KPIs) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="card">
+            <div class="card-body">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">{% trans "Total inspections" %}</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">{{ totals.total_inspections|default:0 }}</p>
+                    </div>
+                    <div class="bg-blue-100 p-3 rounded-lg">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">{% trans "Total anomalies" %}</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">{{ totals.total_anomalies|default:0 }}</p>
+                    </div>
+                    <div class="bg-red-100 p-3 rounded-lg">
+                        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">{% trans "Temps moyen intervention" %}</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">
+                            {% if totals.avg_intervention_time %}
+                                {{ totals.avg_intervention_time|floatformat:0 }} min
+                            {% else %}
+                                —
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="bg-green-100 p-3 rounded-lg">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">{% trans "Temps total estimé" %}</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">
+                            {% if totals.total_intervention_time %}
+                                {{ totals.total_intervention_time }} min
+                            {% else %}
+                                —
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="bg-purple-100 p-3 rounded-lg">
+                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                        </svg>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-    <div class="card">
-        <div class="card-header">
-            <h2 class="card-title">Statistiques récentes</h2>
+
+    <!-- Graphiques -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Répartition par criticité -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="text-lg font-semibold">{% trans "Anomalies par criticité" %}</h2>
+            </div>
+            <div class="card-body">
+                <div class="h-64">
+                    <canvas id="chartCriticality"></canvas>
+                </div>
+                {% if not anomalies_by_criticality %}
+                    <p class="text-gray-500 text-center py-8">{% trans "Aucune donnée disponible" %}</p>
+                {% endif %}
+            </div>
         </div>
-        <div class="card-body">
-            <div class="empty-state">
-                <div class="empty-state-icon">📊</div>
-                <p>Aucune donnée pour le moment.</p>
-                <p>Commencez par créer des branches, des machines et des inspections.</p>
+
+        <!-- Répartition par branche -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="text-lg font-semibold">{% trans "Inspections par branche" %}</h2>
+            </div>
+            <div class="card-body">
+                <div class="h-64">
+                    <canvas id="chartBranch"></canvas>
+                </div>
+                {% if not inspections_by_branch %}
+                    <p class="text-gray-500 text-center py-8">{% trans "Aucune donnée disponible" %}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Top machines par anomalies -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="text-lg font-semibold">{% trans "Top machines par anomalies" %}</h2>
+            </div>
+            <div class="card-body">
+                <div class="h-64">
+                    <canvas id="chartTopMachines"></canvas>
+                </div>
+                {% if not top_machines %}
+                    <p class="text-gray-500 text-center py-8">{% trans "Aucune anomalie enregistrée" %}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Évolution mensuelle -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="text-lg font-semibold">{% trans "Évolution mensuelle" %}</h2>
+            </div>
+            <div class="card-body">
+                <div class="h-64">
+                    <canvas id="chartMonthly"></canvas>
+                </div>
+                {% if not inspections_by_month %}
+                    <p class="text-gray-500 text-center py-8">{% trans "Aucune donnée disponible" %}</p>
+                {% endif %}
             </div>
         </div>
     </div>
+
+    <!-- Temps d'intervention par criticité -->
+    <div class="card mb-6">
+        <div class="card-header">
+            <h2 class="text-lg font-semibold">{% trans "Temps d'intervention moyen par criticité" %}</h2>
+        </div>
+        <div class="card-body">
+            <div class="h-64">
+                <canvas id="chartInterventionTime"></canvas>
+            </div>
+            {% if not intervention_time_stats.by_criticality %}
+                <p class="text-gray-500 text-center py-8">{% trans "Aucune donnée de temps d'intervention" %}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Tableau Top Machines (détail) -->
+    {% if top_machines %}
+    <div class="card">
+        <div class="card-header">
+            <h2 class="text-lg font-semibold">{% trans "Détail des machines les plus concernées" %}</h2>
+        </div>
+        <div class="card-body p-0">
+            <div class="overflow-x-auto">
+                <table class="table table-striped w-full">
+                    <thead>
+                        <tr class="bg-gray-50">
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{% trans "Machine" %}</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{% trans "Référence" %}</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{% trans "Branche" %}</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{% trans "Nb anomalies" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        {% for machine in top_machines %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-4 py-3 text-sm font-medium text-gray-900">{{ machine.machine_name }}</td>
+                            <td class="px-4 py-3 text-sm text-gray-700 font-mono">{{ machine.machine_reference }}</td>
+                            <td class="px-4 py-3 text-sm text-gray-700">{{ machine.branch_name }}</td>
+                            <td class="px-4 py-3 text-sm font-medium text-red-600">{{ machine.anomaly_count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
 </div>
+
+<!-- Chart.js (local) -->
+<script src="{% static 'js/chart.min.js' %}"></script>
+
+<!-- Données pour les graphiques (sécurisées avec json_script) -->
+{{ anomalies_by_criticality|json_script:"chart-criticality-data" }}
+{{ inspections_by_branch|json_script:"chart-branch-data" }}
+{{ top_machines|json_script:"chart-top-machines-data" }}
+{{ inspections_by_month|json_script:"chart-monthly-data" }}
+{{ intervention_time_stats.by_criticality|json_script:"chart-intervention-data" }}
+
+<!-- Script d'initialisation des graphiques -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Couleurs par criticité
+    const criticalityColors = {
+        'LOW': '#22c55e',
+        'MEDIUM': '#f59e0b',
+        'HIGH': '#ef4444',
+        'CRITICAL': '#991b1b'
+    };
+
+    // Graphique 1 : Anomalies par criticité (Doughnut)
+    const criticalityData = JSON.parse(document.getElementById('chart-criticality-data').textContent);
+    if (criticalityData.length > 0) {
+        new Chart(document.getElementById('chartCriticality'), {
+            type: 'doughnut',
+            data: {
+                labels: criticalityData.map(d => d.label),
+                datasets: [{
+                    data: criticalityData.map(d => d.count),
+                    backgroundColor: criticalityData.map(d => criticalityColors[d.criticality] || '#6b7280'),
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: { padding: 15, usePointStyle: true }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = ((context.raw / total) * 100).toFixed(1);
+                                return `${context.label}: ${context.raw} (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Graphique 2 : Inspections par branche (Bar horizontal)
+    const branchData = JSON.parse(document.getElementById('chart-branch-data').textContent);
+    if (branchData.length > 0) {
+        new Chart(document.getElementById('chartBranch'), {
+            type: 'bar',
+            data: {
+                labels: branchData.map(d => d.branch_name),
+                datasets: [{
+                    label: '{% trans "Nombre d\'inspections" %}',
+                    data: branchData.map(d => d.count),
+                    backgroundColor: '#3b82f6',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, title: { display: true, text: '{% trans "Nombre d\'inspections" %}' } }
+                }
+            }
+        });
+    }
+
+    // Graphique 3 : Top machines par anomalies (Bar horizontal)
+    const topMachinesData = JSON.parse(document.getElementById('chart-top-machines-data').textContent);
+    if (topMachinesData.length > 0) {
+        new Chart(document.getElementById('chartTopMachines'), {
+            type: 'bar',
+            data: {
+                labels: topMachinesData.map(d => d.machine_name),
+                datasets: [{
+                    label: '{% trans "Nombre d\'anomalies" %}',
+                    data: topMachinesData.map(d => d.anomaly_count),
+                    backgroundColor: '#ef4444',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, title: { display: true, text: '{% trans "Nombre d\'anomalies" %}' } }
+                }
+            }
+        });
+    }
+
+    // Graphique 4 : Évolution mensuelle (Line)
+    const monthlyData = JSON.parse(document.getElementById('chart-monthly-data').textContent);
+    if (monthlyData.length > 0) {
+        new Chart(document.getElementById('chartMonthly'), {
+            type: 'line',
+            data: {
+                labels: monthlyData.map(d => d.month_label),
+                datasets: [
+                    {
+                        label: '{% trans "Inspections" %}',
+                        data: monthlyData.map(d => d.total_inspections),
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 4
+                    },
+                    {
+                        label: '{% trans "Anomalies" %}',
+                        data: monthlyData.map(d => d.total_anomalies),
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'top' } },
+                scales: {
+                    y: { beginAtZero: true, title: { display: true, text: '{% trans "Nombre" %}' } }
+                }
+            }
+        });
+    }
+
+    // Graphique 5 : Temps d'intervention par criticité (Bar)
+    const interventionData = JSON.parse(document.getElementById('chart-intervention-data').textContent);
+    if (interventionData.length > 0) {
+        new Chart(document.getElementById('chartInterventionTime'), {
+            type: 'bar',
+            data: {
+                labels: interventionData.map(d => d.label),
+                datasets: [{
+                    label: '{% trans "Temps moyen (min)" %}',
+                    data: interventionData.map(d => d.avg_time || 0),
+                    backgroundColor: interventionData.map(d => criticalityColors[d.criticality] || '#6b7280'),
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, title: { display: true, text: '{% trans "Minutes" %}' } }
+                }
+            }
+        });
+    }
+});
+</script>
 {% endblock %}
