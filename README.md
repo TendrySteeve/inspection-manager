@@ -167,27 +167,52 @@ L'objectif final est de faciliter le suivi des équipements et de fournir aux re
 - Python 3.11 ou supérieur
 - Git
 - Un navigateur web récent
-- PostgreSQL si cette base de données est utilisée à la place de SQLite
+- PostgreSQL (via Docker) ou SQLite (développement local)
+- Docker et Docker Compose (recommandé)
 
-### 11.2 Installation en mode développement
+### 11.2 Installation en mode développement (Docker - recommandé)
 
 ```bash
 # Cloner le dépôt
 git clone <url-du-depot>
 cd Inspection-manager
 
-# Créer l'environnement virtuel
-python -m venv .venv
+# Copier le fichier d'exemple d'environnement
+cp .env.example .env
+# Éditer .env avec vos valeurs (SECRET_KEY, mots de passe PostgreSQL, etc.)
 
-# Activer l'environnement virtuel
+# Lancer l'application (Docker Compose)
+docker compose up --build
+```
+
+L'application est accessible à `http://localhost:8000/`.
+
+Créer le compte administrateur dans un autre terminal :
+
+```bash
+docker compose exec web python manage.py createsuperuser
+```
+
+### 11.3 Installation en mode développement (local, sans Docker)
+
+```bash
+# Cloner le dépôt
+git clone <url-du-depot>
+cd Inspection-manager
+
+# Créer et activer l'environnement virtuel
+python -m venv .venv
 source .venv/bin/activate  # Linux/macOS
 # .venv\Scripts\activate   # Windows
 
 # Installer les dépendances
 pip install -r requirements.txt
 
-# Appliquer les migrations
+# Appliquer les migrations (SQLite par défaut)
 python manage.py migrate
+
+# (Optionnel) Générer des données de démonstration
+python scripts/demo_data.py
 
 # Créer le compte administrateur
 python manage.py createsuperuser
@@ -196,11 +221,15 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-L'application est ensuite accessible à l'adresse `http://127.0.0.1:8000/`.
+L'application est ensuite accessible à `http://127.0.0.1:8000/`.
 
-### 11.3 Première utilisation
+**Identifiants démo (si `scripts/demo_data.py` exécuté) :**
+- Utilisateur : `admin`
+- Mot de passe : `admin123`
 
-Après l'installation et l'application des migrations, créer le compte administrateur initial avec la commande :
+### 11.4 Première utilisation
+
+Après l'installation et l'application des migrations, créer le compte administrateur initial :
 
 ```bash
 python manage.py createsuperuser
@@ -211,7 +240,7 @@ Cette commande interactive demande :
 - **Adresse e-mail** (ex: `admin@example.com`)
 - **Mot de passe** (confirmation demandée)
 
-Une fois le compte créé, accéder à l'application à l'adresse `http://127.0.0.1:8000/` et se connecter avec les identifiants définis.
+Une fois le compte créé, accéder à l'application et se connecter.
 
 **Rôles et permissions (D-02) :**
 - **Superutilisateur (créé par `createsuperuser`)** : accès complet, peut supprimer des objets, gérer les utilisateurs via `/admin/`
@@ -219,47 +248,129 @@ Une fois le compte créé, accéder à l'application à l'adresse `http://127.0.
 
 L'interface d'administration Django est accessible à `/admin/` (réservée aux superutilisateurs).
 
-### 11.4 Emplacement des données
+### 11.5 Commandes utiles au quotidien
 
-En configuration de développement, la base de données SQLite est stockée dans le fichier `db.sqlite3` à la racine du projet, sauf configuration différente dans les paramètres Django.
+```bash
+# Vérifier la configuration Django
+python manage.py check
 
-En production, il est recommandé d'utiliser une base de données PostgreSQL hébergée sur le serveur ou sur un service de base de données adapté. Les informations de connexion doivent être définies dans la configuration de l'environnement et ne doivent pas être enregistrées directement dans le dépôt.
+# Lancer tous les tests
+python manage.py test
 
-### 11.5 Sauvegarde et restauration
+# Lancer les tests d'une application spécifique
+python manage.py test apps.inspections
 
-La sauvegarde et la restauration dépendent du moteur de base de données utilisé.
+# Créer une migration (après modification des modèles)
+python manage.py makemigrations <app> --name <nom_explicite>
 
-- **SQLite :** sauvegarder le fichier de base de données après avoir pris les précautions nécessaires pour garantir une copie cohérente.
-- **PostgreSQL :** utiliser les outils adaptés, notamment `pg_dump` pour créer une sauvegarde et `pg_restore` ou `psql` pour la restaurer.
+# Appliquer les migrations
+python manage.py migrate
 
-Les sauvegardes doivent être conservées dans un emplacement distinct du répertoire de l'application et protégées contre les accès non autorisés.
+# Collecter les fichiers statiques (production)
+python manage.py collectstatic --noinput
 
-### 11.6 Exportation Excel
+# Créer des données de démonstration
+python scripts/demo_data.py
 
-Depuis l'historique des inspections, utiliser l'action d'exportation Excel pour générer un fichier `.xlsx` contenant les inspections correspondant aux critères de recherche sélectionnés, avec :
+# Sauvegarder la base PostgreSQL
+./scripts/backup_db.sh
 
-- Mise en forme conditionnelle selon la criticité.
-- Filtres automatiques.
-- Ligne d'en-tête gelée.
-- Protection contre l'injection de formules.
+# Restaurer la base PostgreSQL
+./scripts/restore_db.sh <fichier_sauvegarde.sql>
+```
 
-### 11.7 Déploiement et sécurité
+### 11.6 Emplacement des données
 
-Docker et Docker Compose facilitent également le déploiement en permettant de reproduire les services nécessaires sur un serveur. La configuration de développement décrite dans ce README utilise le serveur Django `runserver` : celui-ci ne doit pas être utilisé en production.
+En configuration de développement locale (sans Docker), la base de données SQLite est stockée dans `db.sqlite3` à la racine du projet.
 
-Le déploiement en production devra notamment prévoir :
+Avec Docker Compose (développement ou production), les données PostgreSQL sont persistées dans le volume Docker `postgres_data`.
 
-- Une image Docker dédiée à l'application.
-- Un serveur d'application compatible avec Django, tel que Gunicorn.
-- Un serveur web ou un reverse proxy, tel que Nginx.
-- L'utilisation de HTTPS.
-- La configuration des variables d'environnement et de la clé secrète Django.
-- La configuration des hôtes autorisés et des paramètres de sécurité.
-- La gestion des fichiers statiques et des éventuels fichiers envoyés par les utilisateurs.
-- Un volume persistant pour les données PostgreSQL.
-- Une stratégie régulière de sauvegarde de la base de données.
+En production, utilisez PostgreSQL avec les variables d'environnement définies dans `.env` (ne jamais versionner ce fichier).
 
-Les mots de passe, clés secrètes et autres paramètres sensibles doivent être fournis par l'environnement de déploiement et ne doivent pas être intégrés à l'image Docker ni versionnés dans le dépôt.
+### 11.7 Sauvegarde et restauration
+
+Scripts fournis dans `scripts/` :
+
+- **Sauvegarde :** `./scripts/backup_db.sh [fichier_sortie]`
+  - Format custom compressé (pg_dump --format=custom --compress=9)
+  - Horodatage automatique si aucun fichier spécifié
+- **Restauration :** `./scripts/restore_db.sh <fichier_sauvegarde>`
+  - Nettoie la base avant restauration (--clean --if-exists)
+  - Demande confirmation interactive
+
+Les sauvegardes doivent être stockées dans un emplacement distinct et sécurisé.
+
+### 11.8 Exportation Excel
+
+Depuis l'historique des inspections, cliquer sur **"Exporter Excel"** pour générer un fichier `.xlsx` contenant les inspections filtrées avec :
+
+- Mise en forme conditionnelle selon la criticité (vert/jaune/rouge/rouge foncé)
+- Filtres automatiques sur les en-têtes
+- Ligne d'en-tête gelée
+- Protection contre l'injection de formules (`=`, `+`, `-`, `@` préfixés)
+- Largeurs de colonnes ajustées automatiquement
+
+### 11.9 Déploiement production
+
+L'application est prête pour la production avec :
+
+- **Image Docker multi-stage** : `Dockerfile` (target `production`)
+- **Gunicorn** : 3 workers, bind 0.0.0.0:8000
+- **Utilisateur non-root** : `appuser` (UID 1000)
+- **Healthcheck** : endpoint `/health/`
+- **Variables d'environnement** : `DJANGO_SECRET_KEY`, `POSTGRES_*`, `DJANGO_ALLOWED_HOSTS`
+- **Settings production** : `config.settings.prod` (DEBUG=False, HSTS, secure cookies, SSL redirect)
+
+#### Lancer en production avec Docker Compose
+
+```bash
+# Copier et configurer .env pour la production
+cp .env.example .env
+# Éditer .env : SECRET_KEY longue et aléatoire, mots de passe forts, ALLOWED_HOSTS
+
+# Lancer avec le profil production
+docker compose --profile production up --build -d
+
+# Appliquer les migrations
+docker compose --profile production exec web-prod python manage.py migrate
+
+# Collecter les fichiers statiques
+docker compose --profile production exec web-prod python manage.py collectstatic --noinput
+
+# Créer superutilisateur
+docker compose --profile production exec web-prod python manage.py createsuperuser
+```
+
+#### Reverse Proxy Nginx
+
+Configuration fournie dans `nginx/nginx.conf` :
+- Terminaison SSL (section commentée à configurer)
+- Service des fichiers statiques/media par Nginx
+- Rate limiting (API: 10 req/s, Login: 5 req/min)
+- Compression gzip, cache headers
+- Headers de sécurité
+
+Copier vers `/etc/nginx/nginx.conf` sur le serveur et recharger Nginx.
+
+### 11.10 Variables d'environnement
+
+Fichier `.env.example` documenté à la racine. Variables principales :
+
+| Variable | Description | Exemple |
+|---|---|---|
+| `DJANGO_SECRET_KEY` | Clé secrète Django (50+ caractères aléatoires) | `django-insecure-...` |
+| `DJANGO_DEBUG` | Mode debug (0/1) | `0` |
+| `DJANGO_ALLOWED_HOSTS` | Hôtes autorisés (séparés par virgules) | `mon-domaine.com,www.mon-domaine.com` |
+| `POSTGRES_DB` | Nom de la base PostgreSQL | `inspection_manager` |
+| `POSTGRES_USER` | Utilisateur PostgreSQL | `postgres` |
+| `POSTGRES_PASSWORD` | Mot de passe PostgreSQL (fort) | `...` |
+| `POSTGRES_HOST` | Hôte PostgreSQL | `db` (Docker) ou IP serveur |
+| `POSTGRES_PORT` | Port PostgreSQL | `5432` |
+
+**Générer une SECRET_KEY sécurisée :**
+```bash
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
 
 ## 12. Développement
 

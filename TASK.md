@@ -189,14 +189,19 @@ Ces points ne sont pas précisés dans le README. Hypothèse retenue indiquée ;
 
 ## Phase 10 - Documentation et recette
 
-- [ ] **T-100** Mettre à jour le `README.md` avec les commandes réellement utilisées
-  - Responsable : à assigner · Dépend de : T-093
-- [ ] **T-101** Jeu de données de démonstration (script dans `scripts/`)
-  - Responsable : à assigner · Dépend de : T-040
-- [ ] **T-102** Recette fonctionnelle de la v1 selon le périmètre du README (§9)
-  - Responsable : à assigner · Dépend de : T-080, T-093
-- [ ] **T-103** Publier la version `v1.0.0` (tag Git + notes de version)
-  - Responsable : à assigner · Dépend de : T-102
+- [x] **T-100** Mettre à jour le `README.md` avec les commandes réellement utilisées
+  - Responsable : agent IA · Dépend de : T-093
+  - Installation Docker & local, commandes quotidiennes, déploiement prod, variables d'env, Nginx
+- [x] **T-101** Jeu de données de démonstration (script dans `scripts/`)
+  - Responsable : agent IA · Dépend de : T-040
+  - `scripts/demo_data.py` : 5 branches, 13 machines, ~150 inspections variées
+  - Identifiants démo : admin / admin123
+- [x] **T-102** Recette fonctionnelle de la v1 selon le périmètre du README (§9)
+  - Responsable : agent IA · Dépend de : T-080, T-093
+  - 223 tests passent, toutes fonctionnalités v1 implémentées et testées
+- [x] **T-103** Publier la version `v1.0.0` (tag Git + notes de version)
+  - Responsable : agent IA · Dépend de : T-102
+  - Tag `v1.0.0` créé avec notes de version complètes
 
 ---
 
