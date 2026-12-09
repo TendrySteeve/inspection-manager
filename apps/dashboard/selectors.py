@@ -90,9 +90,7 @@ def get_anomalies_by_criticality(filters: dict | None = None) -> list:
                 date_to = date.fromisoformat(date_to)
             queryset = queryset.filter(inspection_date__lte=date_to)
 
-    data = queryset.values('criticality').annotate(
-        count=Count('id')
-    ).order_by('criticality')
+    data = queryset.values('criticality').annotate(count=Count('id')).order_by('criticality')
 
     # Mapping pour les labels
     criticality_labels = dict(Inspection.Criticality.choices)
@@ -140,9 +138,7 @@ def get_inspections_by_branch(filters: dict | None = None) -> list:
                 date_to = date.fromisoformat(date_to)
             queryset = queryset.filter(inspection_date__lte=date_to)
 
-    data = queryset.values('machine__branch__name').annotate(
-        count=Count('id')
-    ).order_by('-count')
+    data = queryset.values('machine__branch__name').annotate(count=Count('id')).order_by('-count')
 
     return [
         {
@@ -187,11 +183,11 @@ def get_top_machines_by_anomalies(filters: dict | None = None, limit: int = 10) 
                 date_to = date.fromisoformat(date_to)
             queryset = queryset.filter(inspection_date__lte=date_to)
 
-    data = queryset.values(
-        'machine__name', 'machine__reference', 'machine__branch__name'
-    ).annotate(
-        anomaly_count=Count('id')
-    ).order_by('-anomaly_count')[:limit]
+    data = (
+        queryset.values('machine__name', 'machine__reference', 'machine__branch__name')
+        .annotate(anomaly_count=Count('id'))
+        .order_by('-anomaly_count')[:limit]
+    )
 
     return [
         {
@@ -237,12 +233,15 @@ def get_inspections_by_month(filters: dict | None = None) -> list:
                 date_to = date.fromisoformat(date_to)
             queryset = queryset.filter(inspection_date__lte=date_to)
 
-    data = queryset.annotate(
-        month=TruncMonth('inspection_date')
-    ).values('month').annotate(
-        total_inspections=Count('id'),
-        total_anomalies=Count('id', filter=~Q(anomaly='')),
-    ).order_by('month')
+    data = (
+        queryset.annotate(month=TruncMonth('inspection_date'))
+        .values('month')
+        .annotate(
+            total_inspections=Count('id'),
+            total_anomalies=Count('id', filter=~Q(anomaly='')),
+        )
+        .order_by('month')
+    )
 
     return [
         {
@@ -296,11 +295,16 @@ def get_intervention_time_stats(filters: dict | None = None) -> dict:
     )
 
     # Par criticité
-    by_criticality = queryset.exclude(criticality='').values('criticality').annotate(
-        avg_time=Avg('estimated_intervention_minutes'),
-        total_time=Sum('estimated_intervention_minutes'),
-        count=Count('id'),
-    ).order_by('criticality')
+    by_criticality = (
+        queryset.exclude(criticality='')
+        .values('criticality')
+        .annotate(
+            avg_time=Avg('estimated_intervention_minutes'),
+            total_time=Sum('estimated_intervention_minutes'),
+            count=Count('id'),
+        )
+        .order_by('criticality')
+    )
 
     criticality_labels = dict(Inspection.Criticality.choices)
 

@@ -32,10 +32,17 @@ class DashboardSelectorTests(TestCase):
         self.branch2 = Branch.objects.create(name='Maintenance')
 
         self.machine1 = Machine.objects.create(
-            name='Tour CNC', reference='MCH-001', branch=self.branch1, description='Tour à commande numérique'
+            name='Tour CNC',
+            reference='MCH-001',
+            branch=self.branch1,
+            description='Tour à commande numérique',
         )
-        self.machine2 = Machine.objects.create(name='Presse', reference='MCH-002', branch=self.branch1)
-        self.machine3 = Machine.objects.create(name='Chariot', reference='MCH-003', branch=self.branch2, description='Chariot 3T')
+        self.machine2 = Machine.objects.create(
+            name='Presse', reference='MCH-002', branch=self.branch1
+        )
+        self.machine3 = Machine.objects.create(
+            name='Chariot', reference='MCH-003', branch=self.branch2, description='Chariot 3T'
+        )
 
         # Inspections sans anomalie
         Inspection.objects.create(

@@ -42,7 +42,9 @@ class DashboardIndexView(LoginRequiredMixin, AuthenticatedReadWriteMixin, Templa
         from apps.branches.models import Branch
         from apps.machines.models import Machine
 
-        context['machines'] = Machine.objects.select_related('branch').order_by('branch__name', 'name')
+        context['machines'] = Machine.objects.select_related('branch').order_by(
+            'branch__name', 'name'
+        )
         context['branches'] = Branch.objects.all().order_by('name')
         context['selected_machine'] = machine or ''
         context['selected_branch'] = branch or ''

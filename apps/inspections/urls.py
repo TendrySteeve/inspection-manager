@@ -10,5 +10,5 @@ urlpatterns = [
     path('<int:pk>/', views.InspectionDetailView.as_view(), name='inspection_detail'),
     path('<int:pk>/edit/', views.InspectionUpdateView.as_view(), name='inspection_update'),
     path('<int:pk>/delete/', views.InspectionDeleteView.as_view(), name='inspection_delete'),
-    # path('export/', views.export_inspections_excel, name='inspection_export_excel'),
+    path('export/', views.InspectionExportExcelView.as_view(), name='inspection_export_excel'),
 ]

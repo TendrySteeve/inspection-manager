@@ -28,10 +28,17 @@ class DashboardIndexViewTests(TestCase):
         self.branch2 = Branch.objects.create(name='Maintenance')
 
         self.machine1 = Machine.objects.create(
-            name='Tour CNC', reference='MCH-001', branch=self.branch1, description='Tour à commande numérique'
+            name='Tour CNC',
+            reference='MCH-001',
+            branch=self.branch1,
+            description='Tour à commande numérique',
         )
-        self.machine2 = Machine.objects.create(name='Presse', reference='MCH-002', branch=self.branch1)
-        self.machine3 = Machine.objects.create(name='Chariot', reference='MCH-003', branch=self.branch2, description='Chariot 3T')
+        self.machine2 = Machine.objects.create(
+            name='Presse', reference='MCH-002', branch=self.branch1
+        )
+        self.machine3 = Machine.objects.create(
+            name='Chariot', reference='MCH-003', branch=self.branch2, description='Chariot 3T'
+        )
 
         # Inspections sans anomalie
         Inspection.objects.create(
@@ -147,10 +154,13 @@ class DashboardIndexViewTests(TestCase):
 
     def test_dashboard_filter_combined(self):
         """Filtres combinés."""
-        response = self.client.get(self.dashboard_url, {
-            'branch': self.branch1.pk,
-            'date_from': '2024-01-16',
-        })
+        response = self.client.get(
+            self.dashboard_url,
+            {
+                'branch': self.branch1.pk,
+                'date_from': '2024-01-16',
+            },
+        )
         self.assertEqual(response.status_code, 200)
 
     def test_dashboard_contains_filter_form(self):

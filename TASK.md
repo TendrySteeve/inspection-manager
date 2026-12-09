@@ -135,16 +135,16 @@ Ces points ne sont pas précisés dans le README. Hypothèse retenue indiquée ;
 
 ## Phase 7 - Exportation Excel
 
-- [ ] **T-070** Service d'export OpenPyXL : fichier `.xlsx` structuré, en-tête gelé, filtres automatiques
-  - Responsable : à assigner · Dépend de : T-050
-- [ ] **T-071** Mise en forme conditionnelle selon la criticité
-  - Responsable : à assigner · Dépend de : T-070
-- [ ] **T-072** Protection contre l'injection de formules sur toutes les cellules texte
-  - Responsable : à assigner · Dépend de : T-070
-- [ ] **T-073** Vue et bouton d'export appliquant les filtres de l'historique
-  - Responsable : à assigner · Dépend de : T-051, T-070
-- [ ] **T-074** Tests : contenu du fichier, filtres appliqués, neutralisation de `=`, `+`, `-`, `@`
-  - Responsable : à assigner · Dépend de : T-073
+- [x] **T-070** Service d'export OpenPyXL : fichier `.xlsx` structuré, en-tête gelé, filtres automatiques
+  - Responsable : agent IA · Dépend de : T-050
+- [x] **T-071** Mise en forme conditionnelle selon la criticité
+  - Responsable : agent IA · Dépend de : T-070
+- [x] **T-072** Protection contre l'injection de formules sur toutes les cellules texte
+  - Responsable : agent IA · Dépend de : T-070
+- [x] **T-073** Vue et bouton d'export appliquant les filtres de l'historique
+  - Responsable : agent IA · Dépend de : T-051, T-070
+- [x] **T-074** Tests : contenu du fichier, filtres appliqués, neutralisation de `=`, `+`, `-`, `@`
+  - Responsable : agent IA · Dépend de : T-073
 
 ## Phase 8 - Qualité et sécurité
 

@@ -5,11 +5,12 @@ Vues pour l'application inspections.
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import ValidationError
-from django.http import HttpResponseRedirect
+from django.http import HttpResponse, HttpResponseRedirect
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView, View
 
 from apps.core.permissions import AuthenticatedReadWriteMixin
+from apps.inspections.export import export_inspections_to_excel
 from apps.inspections.forms import InspectionCreateForm, InspectionUpdateForm
 from apps.inspections.models import Inspection
 from apps.inspections.selectors import inspection_get, inspection_list
@@ -160,3 +161,40 @@ class InspectionDeleteView(LoginRequiredMixin, AuthenticatedReadWriteMixin, Dele
         except Exception as e:
             messages.error(self.request, f'Erreur lors de la suppression : {e}')
             return self.form_invalid(form)
+
+
+class InspectionExportExcelView(LoginRequiredMixin, AuthenticatedReadWriteMixin, View):
+    """Exporte les inspections filtrées vers Excel."""
+
+    def get(self, request, *args, **kwargs):
+        filters = {}
+        machine = request.GET.get('machine')
+        if machine:
+            filters['machine'] = machine
+        branch = request.GET.get('branch')
+        if branch:
+            filters['branch'] = branch
+        date_from = request.GET.get('date_from')
+        if date_from:
+            filters['date_from'] = date_from
+        date_to = request.GET.get('date_to')
+        if date_to:
+            filters['date_to'] = date_to
+        criticality = request.GET.get('criticality')
+        if criticality:
+            filters['criticality'] = criticality
+        has_anomaly = request.GET.get('has_anomaly')
+        if has_anomaly:
+            filters['has_anomaly'] = has_anomaly == 'true'
+        search = request.GET.get('search')
+        if search:
+            filters['search'] = search
+
+        excel_data = export_inspections_to_excel(filters if filters else None)
+
+        response = HttpResponse(
+            excel_data,
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        )
+        response['Content-Disposition'] = 'attachment; filename="inspections_export.xlsx"'
+        return response
