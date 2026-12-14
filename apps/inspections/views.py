@@ -9,6 +9,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import ValidationError
 from django.http import HttpResponse, HttpResponseRedirect
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView, View
 
@@ -257,5 +258,9 @@ class InspectionExportExcelView(LoginRequiredMixin, AuthenticatedReadWriteMixin,
             excel_data,
             content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         )
-        response['Content-Disposition'] = 'attachment; filename="inspections_export.xlsx"'
+        export_id = timezone.localtime().strftime('%Y%m%d_%H%M%S_%f')
+        response['Content-Disposition'] = (
+            'attachment; filename="inspections_export.xlsx"; '
+            f"filename*=UTF-8''inspections_export_{export_id}.xlsx"
+        )
         return response
