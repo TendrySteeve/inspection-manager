@@ -26,7 +26,7 @@
         </div>
 
         {% if branches %}
-            <div class="table-container rounded-none border-0">
+            <div class="table-container hidden rounded-none border-0 md:block">
                 <table class="table table-striped">
                     <caption class="sr-only">{% trans "Liste des branches de l'entreprise" %}</caption>
                     <thead>
@@ -73,6 +73,36 @@
                     </tbody>
                 </table>
             </div>
+
+            <ul class="mobile-list">
+                {% for branch in branches %}
+                    <li class="mobile-list-item">
+                        <div>
+                            <a href="{{ branch.get_absolute_url }}" class="font-semibold">{{ branch.name }}</a>
+                            <p class="text-sm text-slate-500">
+                                {{ branch.description|truncatechars:100|default:"—" }}
+                            </p>
+                        </div>
+                        <p class="text-xs text-slate-500">
+                            {% trans "Créée le" %} {{ branch.created_at|date:"d/m/Y H:i" }}
+                            · {% trans "Modifiée le" %} {{ branch.updated_at|date:"d/m/Y H:i" }}
+                        </p>
+                        <div class="mobile-list-actions">
+                            <a href="{{ branch.get_absolute_url }}" class="btn btn-link btn-sm">
+                                {% trans "Voir" %}
+                            </a>
+                            <a href="{% url 'branches:branch_update' branch.pk %}" class="btn btn-link btn-sm">
+                                {% trans "Modifier" %}
+                            </a>
+                            {% if user.is_superuser %}
+                                <a href="{% url 'branches:branch_delete' branch.pk %}" class="btn btn-link btn-sm text-red-600 hover:text-red-700">
+                                    {% trans "Supprimer" %}
+                                </a>
+                            {% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
 
             {% if is_paginated %}
                 <div class="flex flex-col gap-3 border-t border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">

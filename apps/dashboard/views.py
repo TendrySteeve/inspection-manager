@@ -3,8 +3,10 @@ Vues pour l'application dashboard.
 """
 
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.utils.translation import gettext as _
 from django.views.generic import TemplateView
 
+from apps.core.filters import build_filter_chips, format_iso_date
 from apps.core.permissions import AuthenticatedReadWriteMixin
 from apps.dashboard.selectors import get_dashboard_data
 
@@ -50,5 +52,23 @@ class DashboardIndexView(LoginRequiredMixin, AuthenticatedReadWriteMixin, Templa
         context['selected_branch'] = branch or ''
         context['date_from'] = date_from or ''
         context['date_to'] = date_to or ''
+
+        context['active_filters'] = build_filter_chips(
+            self.request,
+            labels={
+                'branch': _('Branche'),
+                'machine': _('Machine'),
+                'date_from': _('Du'),
+                'date_to': _('Au'),
+            },
+            displays={
+                'branch': {str(item.pk): item.name for item in context['branches']},
+                'machine': {
+                    str(item.pk): f'{item.name} ({item.reference})' for item in context['machines']
+                },
+                'date_from': format_iso_date,
+                'date_to': format_iso_date,
+            },
+        )
 
         return context

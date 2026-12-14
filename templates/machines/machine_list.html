@@ -17,32 +17,45 @@
         </div>
     </div>
 
-    <div class="filter-form">
-        <form method="get">
-            <div class="filter-grid">
-                <div>
-                    <label for="search" class="form-label">{% trans "Recherche" %}</label>
-                    <input type="search" name="search" id="search" class="form-input"
-                           value="{{ search_query }}" placeholder="{% trans 'Nom ou référence' %}">
+    <details class="filter-panel" {% if active_filters %}open{% endif %}>
+        <summary class="filter-panel-summary">
+            <span class="flex items-center gap-2">
+                {% trans "Filtres" %}
+                {% if active_filters %}
+                    <span class="badge badge-info">{{ active_filters|length }}</span>
+                {% endif %}
+            </span>
+            <span class="filter-panel-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="filter-panel-body">
+            <form method="get">
+                <div class="filter-grid">
+                    <div>
+                        <label for="search" class="form-label">{% trans "Recherche" %}</label>
+                        <input type="search" name="search" id="search" class="form-input"
+                               value="{{ search_query }}" placeholder="{% trans 'Nom ou référence' %}">
+                    </div>
+                    <div>
+                        <label for="branch" class="form-label">{% trans "Branche" %}</label>
+                        <select name="branch" id="branch" class="form-select">
+                            <option value="">{% trans "Toutes les branches" %}</option>
+                            {% for branch in branches %}
+                                <option value="{{ branch.pk }}" {% if branch.pk|stringformat:"s" == selected_branch %}selected{% endif %}>
+                                    {{ branch.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
                 </div>
-                <div>
-                    <label for="branch" class="form-label">{% trans "Branche" %}</label>
-                    <select name="branch" id="branch" class="form-select">
-                        <option value="">{% trans "Toutes les branches" %}</option>
-                        {% for branch in branches %}
-                            <option value="{{ branch.pk }}" {% if branch.pk|stringformat:"s" == selected_branch %}selected{% endif %}>
-                                {{ branch.name }}
-                            </option>
-                        {% endfor %}
-                    </select>
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary">{% trans "Filtrer" %}</button>
+                    <a href="{% url 'machines:machine_list' %}" class="btn btn-secondary">{% trans "Réinitialiser" %}</a>
                 </div>
-            </div>
-            <div class="filter-actions">
-                <button type="submit" class="btn btn-primary">{% trans "Filtrer" %}</button>
-                <a href="{% url 'machines:machine_list' %}" class="btn btn-secondary">{% trans "Réinitialiser" %}</a>
-            </div>
-        </form>
-    </div>
+            </form>
+        </div>
+    </details>
+
+    {% include "includes/filter_chips.html" %}
 
     <div class="card">
         <div class="card-header">
@@ -53,17 +66,37 @@
         </div>
 
         {% if machines %}
-            <div class="table-container rounded-none border-0">
+            <div class="table-container hidden rounded-none border-0 md:block">
                 <table class="table table-striped">
                     <caption class="sr-only">{% trans "Liste des machines" %}</caption>
                     <thead>
                         <tr>
-                            <th>{% trans "Nom" %}</th>
-                            <th>{% trans "Référence" %}</th>
-                            <th>{% trans "Branche" %}</th>
-                            <th>{% trans "Description" %}</th>
-                            <th>{% trans "Créée le" %}</th>
-                            <th class="text-right">{% trans "Actions" %}</th>
+                            <th scope="col"{% if sort.name.active %} aria-sort="{{ sort.name.aria_sort }}"{% endif %}>
+                                <a href="{{ sort.name.url }}" class="sort-link{% if sort.name.active %} sort-link-active{% endif %}">
+                                    {% trans "Nom" %}
+                                    <span class="sort-indicator" aria-hidden="true">{% if sort.name.aria_sort == 'ascending' %}▲{% elif sort.name.aria_sort == 'descending' %}▼{% else %}↕{% endif %}</span>
+                                </a>
+                            </th>
+                            <th scope="col"{% if sort.reference.active %} aria-sort="{{ sort.reference.aria_sort }}"{% endif %}>
+                                <a href="{{ sort.reference.url }}" class="sort-link{% if sort.reference.active %} sort-link-active{% endif %}">
+                                    {% trans "Référence" %}
+                                    <span class="sort-indicator" aria-hidden="true">{% if sort.reference.aria_sort == 'ascending' %}▲{% elif sort.reference.aria_sort == 'descending' %}▼{% else %}↕{% endif %}</span>
+                                </a>
+                            </th>
+                            <th scope="col"{% if sort.branch.active %} aria-sort="{{ sort.branch.aria_sort }}"{% endif %}>
+                                <a href="{{ sort.branch.url }}" class="sort-link{% if sort.branch.active %} sort-link-active{% endif %}">
+                                    {% trans "Branche" %}
+                                    <span class="sort-indicator" aria-hidden="true">{% if sort.branch.aria_sort == 'ascending' %}▲{% elif sort.branch.aria_sort == 'descending' %}▼{% else %}↕{% endif %}</span>
+                                </a>
+                            </th>
+                            <th scope="col">{% trans "Description" %}</th>
+                            <th scope="col"{% if sort.created_at.active %} aria-sort="{{ sort.created_at.aria_sort }}"{% endif %}>
+                                <a href="{{ sort.created_at.url }}" class="sort-link{% if sort.created_at.active %} sort-link-active{% endif %}">
+                                    {% trans "Créée le" %}
+                                    <span class="sort-indicator" aria-hidden="true">{% if sort.created_at.aria_sort == 'ascending' %}▲{% elif sort.created_at.aria_sort == 'descending' %}▼{% else %}↕{% endif %}</span>
+                                </a>
+                            </th>
+                            <th scope="col" class="text-right">{% trans "Actions" %}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -104,6 +137,41 @@
                     </tbody>
                 </table>
             </div>
+
+            <ul class="mobile-list">
+                {% for machine in machines %}
+                    <li class="mobile-list-item">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <a href="{{ machine.get_absolute_url }}" class="font-semibold">{{ machine.name }}</a>
+                                <p class="font-mono text-sm text-slate-500">{{ machine.reference }}</p>
+                            </div>
+                            <a href="{% url 'machines:machine_list' %}?branch={{ machine.branch.pk }}" class="badge badge-neutral">
+                                {{ machine.branch.name }}
+                            </a>
+                        </div>
+                        {% if machine.description %}
+                            <p class="text-sm text-slate-600">{{ machine.description|truncatechars:120 }}</p>
+                        {% endif %}
+                        <p class="text-xs text-slate-500">
+                            {% trans "Créée le" %} {{ machine.created_at|date:"d/m/Y H:i" }}
+                        </p>
+                        <div class="mobile-list-actions">
+                            <a href="{{ machine.get_absolute_url }}" class="btn btn-link btn-sm">
+                                {% trans "Voir" %}
+                            </a>
+                            <a href="{{ machine.get_update_url }}" class="btn btn-link btn-sm">
+                                {% trans "Modifier" %}
+                            </a>
+                            {% if user.is_superuser %}
+                                <a href="{{ machine.get_delete_url }}" class="btn btn-link btn-sm text-red-600 hover:text-red-700">
+                                    {% trans "Supprimer" %}
+                                </a>
+                            {% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
 
             {% if is_paginated %}
                 <div class="flex flex-col gap-3 border-t border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">

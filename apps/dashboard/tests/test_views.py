@@ -102,6 +102,17 @@ class DashboardIndexViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'dashboard/dashboard_index.html')
 
+    def test_dashboard_shows_active_filter_chip(self):
+        """Un filtre actif du tableau de bord devient une pastille retirable."""
+        response = self.client.get(self.dashboard_url, {'branch': self.branch1.pk})
+        self.assertContains(response, 'filter-chip')
+        self.assertContains(response, 'aria-label="Retirer le filtre Branche : Production"')
+
+    def test_dashboard_has_filter_panel(self):
+        """Les filtres du tableau de bord sont repliables."""
+        response = self.client.get(self.dashboard_url)
+        self.assertContains(response, 'filter-panel')
+
     def test_dashboard_contains_kpis(self):
         """Le tableau de bord affiche les KPIs principaux."""
         response = self.client.get(self.dashboard_url)

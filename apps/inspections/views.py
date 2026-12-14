@@ -2,13 +2,17 @@
 Vues pour l'application inspections.
 """
 
+from typing import ClassVar
+
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import ValidationError
 from django.http import HttpResponse, HttpResponseRedirect
 from django.urls import reverse_lazy
+from django.utils.translation import gettext as _
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView, View
 
+from apps.core.filters import build_filter_chips, build_sort_state, format_iso_date
 from apps.core.permissions import AuthenticatedReadWriteMixin, DeletePermissionMixin
 from apps.inspections.export import export_inspections_to_excel
 from apps.inspections.forms import InspectionCreateForm, InspectionUpdateForm
@@ -24,6 +28,22 @@ class InspectionListView(LoginRequiredMixin, AuthenticatedReadWriteMixin, ListVi
     template_name = 'inspections/inspection_list.html'
     context_object_name = 'inspections'
     paginate_by = 20
+
+    SORTABLE_COLUMNS: ClassVar[dict[str, str]] = {
+        'machine': 'machine__name',
+        'date': 'inspection_date',
+        'criticality': 'criticality',
+        'duration': 'estimated_intervention_minutes',
+        'created_at': 'created_at',
+    }
+    ALLOWED_ORDERINGS = frozenset(
+        ordering for field in SORTABLE_COLUMNS.values() for ordering in (field, f'-{field}')
+    )
+
+    def _get_ordering(self) -> str:
+        """Retourne le tri demandé s'il fait partie de la liste blanche."""
+        ordering = self.request.GET.get('ordering', '')
+        return ordering if ordering in self.ALLOWED_ORDERINGS else ''
 
     def get_queryset(self):
         filters = {}
@@ -48,6 +68,9 @@ class InspectionListView(LoginRequiredMixin, AuthenticatedReadWriteMixin, ListVi
         search = self.request.GET.get('search')
         if search:
             filters['search'] = search
+        ordering = self._get_ordering()
+        if ordering:
+            filters['ordering'] = ordering
         return inspection_list(filters)
 
     def get_context_data(self, **kwargs):
@@ -67,6 +90,33 @@ class InspectionListView(LoginRequiredMixin, AuthenticatedReadWriteMixin, ListVi
         context['selected_criticality'] = self.request.GET.get('criticality', '')
         context['selected_has_anomaly'] = self.request.GET.get('has_anomaly', '')
         context['search_query'] = self.request.GET.get('search', '')
+
+        context['active_filters'] = build_filter_chips(
+            self.request,
+            labels={
+                'search': _('Recherche'),
+                'branch': _('Branche'),
+                'machine': _('Machine'),
+                'date_from': _('Du'),
+                'date_to': _('Au'),
+                'criticality': _('Criticité'),
+                'has_anomaly': _('Anomalie'),
+            },
+            displays={
+                'branch': {str(branch.pk): branch.name for branch in context['branches']},
+                'machine': {
+                    str(machine.pk): f'{machine.name} ({machine.reference})'
+                    for machine in context['machines']
+                },
+                'criticality': dict(Inspection.Criticality.choices),
+                'has_anomaly': {'true': _('Avec anomalie'), 'false': _('Sans anomalie')},
+                'date_from': format_iso_date,
+                'date_to': format_iso_date,
+            },
+        )
+        context['sort'] = build_sort_state(
+            self.request, self.SORTABLE_COLUMNS, self._get_ordering()
+        )
         return context
 
 

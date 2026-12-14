@@ -1,0 +1,17 @@
+{% load i18n %}
+{% if active_filters %}
+    <div class="filter-chips" role="group" aria-label="{% trans 'Filtres actifs' %}">
+        {% for chip in active_filters %}
+            <a href="{{ chip.remove_url }}"
+               class="filter-chip"
+               aria-label="{% blocktrans with label=chip.label value=chip.value %}Retirer le filtre {{ label }} : {{ value }}{% endblocktrans %}">
+                <span class="filter-chip-label">{{ chip.label }} :</span>
+                <span>{{ chip.value }}</span>
+                <span class="filter-chip-remove" aria-hidden="true">&times;</span>
+            </a>
+        {% endfor %}
+        <a href="{{ request.path }}" class="filter-chip filter-chip-reset">
+            {% trans "Tout effacer" %}
+        </a>
+    </div>
+{% endif %}

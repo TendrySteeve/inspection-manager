@@ -106,6 +106,33 @@ class InspectionListViewTests(TestCase):
         self.assertLess(content.index('01/02/2024'), content.index('16/01/2024'))
         self.assertLess(content.index('16/01/2024'), content.index('15/01/2024'))
 
+    def test_inspection_list_sort_ascending_by_date(self):
+        """Le tri par date croissante inverse l'ordre par défaut."""
+        response = self.client.get(self.list_url, {'ordering': 'inspection_date'})
+        content = response.content.decode()
+        self.assertLess(content.index('15/01/2024'), content.index('16/01/2024'))
+        self.assertLess(content.index('16/01/2024'), content.index('01/02/2024'))
+
+    def test_inspection_list_invalid_ordering_is_ignored(self):
+        """Un tri hors liste blanche est ignoré sans erreur."""
+        response = self.client.get(self.list_url, {'ordering': 'created_by__password'})
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertLess(content.index('01/02/2024'), content.index('15/01/2024'))
+
+    def test_inspection_list_shows_active_filter_chip(self):
+        """Un filtre actif est affiché sous forme de pastille retirable."""
+        response = self.client.get(self.list_url, {'branch': self.branch1.pk})
+        self.assertContains(response, 'filter-chip')
+        self.assertContains(response, 'aria-label="Retirer le filtre Branche : Production"')
+
+    def test_inspection_list_has_filter_panel_and_mobile_list(self):
+        """Le panneau de filtres et la vue mobile en cartes sont présents."""
+        response = self.client.get(self.list_url)
+        self.assertContains(response, 'filter-panel')
+        self.assertContains(response, 'mobile-list')
+        self.assertContains(response, 'sort-link')
+
     def test_inspection_list_filter_by_machine(self):
         """Filtre par machine."""
         response = self.client.get(self.list_url, {'machine': self.machine1.pk})

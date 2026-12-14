@@ -20,76 +20,89 @@
         </div>
     </div>
 
-    <div class="filter-form">
-        <form method="get">
-            <div class="filter-grid">
-                <div>
-                    <label for="search" class="form-label">{% trans "Recherche" %}</label>
-                    <input type="search" name="search" id="search" class="form-input"
-                           value="{{ search_query }}" placeholder="{% trans 'Machine, référence, anomalie, commentaire' %}">
-                </div>
-                <div>
-                    <label for="branch" class="form-label">{% trans "Branche" %}</label>
-                    <select name="branch" id="branch" class="form-select">
-                        <option value="">{% trans "Toutes les branches" %}</option>
-                        {% for branch in branches %}
-                            <option value="{{ branch.pk }}" {% if branch.pk|stringformat:"s" == selected_branch %}selected{% endif %}>
-                                {{ branch.name }}
+    <details class="filter-panel" {% if active_filters %}open{% endif %}>
+        <summary class="filter-panel-summary">
+            <span class="flex items-center gap-2">
+                {% trans "Filtres" %}
+                {% if active_filters %}
+                    <span class="badge badge-info">{{ active_filters|length }}</span>
+                {% endif %}
+            </span>
+            <span class="filter-panel-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="filter-panel-body">
+            <form method="get">
+                <div class="filter-grid">
+                    <div>
+                        <label for="search" class="form-label">{% trans "Recherche" %}</label>
+                        <input type="search" name="search" id="search" class="form-input"
+                               value="{{ search_query }}" placeholder="{% trans 'Machine, référence, anomalie, commentaire' %}">
+                    </div>
+                    <div>
+                        <label for="branch" class="form-label">{% trans "Branche" %}</label>
+                        <select name="branch" id="branch" class="form-select">
+                            <option value="">{% trans "Toutes les branches" %}</option>
+                            {% for branch in branches %}
+                                <option value="{{ branch.pk }}" {% if branch.pk|stringformat:"s" == selected_branch %}selected{% endif %}>
+                                    {{ branch.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="machine" class="form-label">{% trans "Machine" %}</label>
+                        <select name="machine" id="machine" class="form-select">
+                            <option value="">{% trans "Toutes les machines" %}</option>
+                            {% for machine in machines %}
+                                <option value="{{ machine.pk }}" {% if machine.pk|stringformat:"s" == selected_machine %}selected{% endif %}>
+                                    {{ machine.name }} ({{ machine.reference }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="date_from" class="form-label">{% trans "Date début" %}</label>
+                        <input type="date" name="date_from" id="date_from" class="form-input"
+                               value="{{ date_from }}">
+                    </div>
+                    <div>
+                        <label for="date_to" class="form-label">{% trans "Date fin" %}</label>
+                        <input type="date" name="date_to" id="date_to" class="form-input"
+                               value="{{ date_to }}">
+                    </div>
+                    <div>
+                        <label for="criticality" class="form-label">{% trans "Criticité" %}</label>
+                        <select name="criticality" id="criticality" class="form-select">
+                            <option value="">{% trans "Toutes" %}</option>
+                            {% for value, label in criticalities %}
+                                <option value="{{ value }}" {% if value == selected_criticality %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="has_anomaly" class="form-label">{% trans "Anomalie" %}</label>
+                        <select name="has_anomaly" id="has_anomaly" class="form-select">
+                            <option value="">{% trans "Toutes" %}</option>
+                            <option value="true" {% if selected_has_anomaly == 'true' %}selected{% endif %}>
+                                {% trans "Avec anomalie" %}
                             </option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div>
-                    <label for="machine" class="form-label">{% trans "Machine" %}</label>
-                    <select name="machine" id="machine" class="form-select">
-                        <option value="">{% trans "Toutes les machines" %}</option>
-                        {% for machine in machines %}
-                            <option value="{{ machine.pk }}" {% if machine.pk|stringformat:"s" == selected_machine %}selected{% endif %}>
-                                {{ machine.name }} ({{ machine.reference }})
+                            <option value="false" {% if selected_has_anomaly == 'false' %}selected{% endif %}>
+                                {% trans "Sans anomalie" %}
                             </option>
-                        {% endfor %}
-                    </select>
+                        </select>
+                    </div>
                 </div>
-                <div>
-                    <label for="date_from" class="form-label">{% trans "Date début" %}</label>
-                    <input type="date" name="date_from" id="date_from" class="form-input"
-                           value="{{ date_from }}">
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary">{% trans "Filtrer" %}</button>
+                    <a href="{% url 'inspections:inspection_list' %}" class="btn btn-secondary">{% trans "Réinitialiser" %}</a>
                 </div>
-                <div>
-                    <label for="date_to" class="form-label">{% trans "Date fin" %}</label>
-                    <input type="date" name="date_to" id="date_to" class="form-input"
-                           value="{{ date_to }}">
-                </div>
-                <div>
-                    <label for="criticality" class="form-label">{% trans "Criticité" %}</label>
-                    <select name="criticality" id="criticality" class="form-select">
-                        <option value="">{% trans "Toutes" %}</option>
-                        {% for value, label in criticalities %}
-                            <option value="{{ value }}" {% if value == selected_criticality %}selected{% endif %}>
-                                {{ label }}
-                            </option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div>
-                    <label for="has_anomaly" class="form-label">{% trans "Anomalie" %}</label>
-                    <select name="has_anomaly" id="has_anomaly" class="form-select">
-                        <option value="">{% trans "Toutes" %}</option>
-                        <option value="true" {% if selected_has_anomaly == 'true' %}selected{% endif %}>
-                            {% trans "Avec anomalie" %}
-                        </option>
-                        <option value="false" {% if selected_has_anomaly == 'false' %}selected{% endif %}>
-                            {% trans "Sans anomalie" %}
-                        </option>
-                    </select>
-                </div>
-            </div>
-            <div class="filter-actions">
-                <button type="submit" class="btn btn-primary">{% trans "Filtrer" %}</button>
-                <a href="{% url 'inspections:inspection_list' %}" class="btn btn-secondary">{% trans "Réinitialiser" %}</a>
-            </div>
-        </form>
-    </div>
+            </form>
+        </div>
+    </details>
+
+    {% include "includes/filter_chips.html" %}
 
     <div class="card">
         <div class="card-header">
@@ -100,20 +113,40 @@
         </div>
 
         {% if inspections %}
-            <div class="table-container rounded-none border-0">
+            <div class="table-container hidden rounded-none border-0 md:block">
                 <table class="table table-striped">
                     <caption class="sr-only">{% trans "Liste des inspections" %}</caption>
                     <thead>
                         <tr>
-                            <th>{% trans "Machine" %}</th>
-                            <th>{% trans "Branche" %}</th>
-                            <th>{% trans "Date" %}</th>
-                            <th>{% trans "Heure" %}</th>
-                            <th>{% trans "Anomalie" %}</th>
-                            <th>{% trans "Criticité" %}</th>
-                            <th>{% trans "Temps (min)" %}</th>
-                            <th>{% trans "Créé par" %}</th>
-                            <th class="text-right">{% trans "Actions" %}</th>
+                            <th scope="col"{% if sort.machine.active %} aria-sort="{{ sort.machine.aria_sort }}"{% endif %}>
+                                <a href="{{ sort.machine.url }}" class="sort-link{% if sort.machine.active %} sort-link-active{% endif %}">
+                                    {% trans "Machine" %}
+                                    <span class="sort-indicator" aria-hidden="true">{% if sort.machine.aria_sort == 'ascending' %}▲{% elif sort.machine.aria_sort == 'descending' %}▼{% else %}↕{% endif %}</span>
+                                </a>
+                            </th>
+                            <th scope="col">{% trans "Branche" %}</th>
+                            <th scope="col"{% if sort.date.active %} aria-sort="{{ sort.date.aria_sort }}"{% endif %}>
+                                <a href="{{ sort.date.url }}" class="sort-link{% if sort.date.active %} sort-link-active{% endif %}">
+                                    {% trans "Date" %}
+                                    <span class="sort-indicator" aria-hidden="true">{% if sort.date.aria_sort == 'ascending' %}▲{% elif sort.date.aria_sort == 'descending' %}▼{% else %}↕{% endif %}</span>
+                                </a>
+                            </th>
+                            <th scope="col">{% trans "Heure" %}</th>
+                            <th scope="col">{% trans "Anomalie" %}</th>
+                            <th scope="col"{% if sort.criticality.active %} aria-sort="{{ sort.criticality.aria_sort }}"{% endif %}>
+                                <a href="{{ sort.criticality.url }}" class="sort-link{% if sort.criticality.active %} sort-link-active{% endif %}">
+                                    {% trans "Criticité" %}
+                                    <span class="sort-indicator" aria-hidden="true">{% if sort.criticality.aria_sort == 'ascending' %}▲{% elif sort.criticality.aria_sort == 'descending' %}▼{% else %}↕{% endif %}</span>
+                                </a>
+                            </th>
+                            <th scope="col"{% if sort.duration.active %} aria-sort="{{ sort.duration.aria_sort }}"{% endif %}>
+                                <a href="{{ sort.duration.url }}" class="sort-link{% if sort.duration.active %} sort-link-active{% endif %}">
+                                    {% trans "Temps (min)" %}
+                                    <span class="sort-indicator" aria-hidden="true">{% if sort.duration.aria_sort == 'ascending' %}▲{% elif sort.duration.aria_sort == 'descending' %}▼{% else %}↕{% endif %}</span>
+                                </a>
+                            </th>
+                            <th scope="col">{% trans "Créé par" %}</th>
+                            <th scope="col" class="text-right">{% trans "Actions" %}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -177,6 +210,67 @@
                     </tbody>
                 </table>
             </div>
+
+            <ul class="mobile-list">
+                {% for inspection in inspections %}
+                    <li class="mobile-list-item">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <a href="{{ inspection.get_absolute_url }}" class="font-semibold">
+                                    {{ inspection.machine.name }}
+                                </a>
+                                <p class="text-sm text-slate-500">{{ inspection.machine.branch.name }}</p>
+                            </div>
+                            {% if inspection.criticality %}
+                                <span class="badge badge-{{ inspection.criticality|lower }}">
+                                    {{ inspection.get_criticality_display }}
+                                </span>
+                            {% endif %}
+                        </div>
+                        <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                            <div>
+                                <dt class="text-slate-500">{% trans "Date" %}</dt>
+                                <dd class="font-medium text-slate-800">
+                                    {{ inspection.inspection_date|date:"d/m/Y" }} {{ inspection.inspection_time|date:"H:i" }}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt class="text-slate-500">{% trans "Temps (min)" %}</dt>
+                                <dd class="font-medium text-slate-800">
+                                    {{ inspection.estimated_intervention_minutes|default:"—" }}
+                                </dd>
+                            </div>
+                            <div class="col-span-2">
+                                <dt class="text-slate-500">{% trans "Anomalie" %}</dt>
+                                <dd class="text-slate-800">
+                                    {% if inspection.anomaly %}
+                                        {{ inspection.anomaly|truncatechars:80 }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </dd>
+                            </div>
+                            <div class="col-span-2">
+                                <dt class="text-slate-500">{% trans "Créé par" %}</dt>
+                                <dd class="text-slate-800">{{ inspection.created_by.username }}</dd>
+                            </div>
+                        </dl>
+                        <div class="mobile-list-actions">
+                            <a href="{{ inspection.get_absolute_url }}" class="btn btn-link btn-sm">
+                                {% trans "Voir" %}
+                            </a>
+                            <a href="{{ inspection.get_update_url }}" class="btn btn-link btn-sm">
+                                {% trans "Modifier" %}
+                            </a>
+                            {% if user.is_superuser %}
+                                <a href="{{ inspection.get_delete_url }}" class="btn btn-link btn-sm text-red-600 hover:text-red-700">
+                                    {% trans "Supprimer" %}
+                                </a>
+                            {% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
 
             {% if is_paginated %}
                 <div class="flex flex-col gap-3 border-t border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">

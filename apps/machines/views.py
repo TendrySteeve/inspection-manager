@@ -2,13 +2,17 @@
 Vues pour l'application machines.
 """
 
+from typing import ClassVar
+
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import ValidationError
 from django.http import HttpResponseRedirect
 from django.urls import reverse_lazy
+from django.utils.translation import gettext as _
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
+from apps.core.filters import build_filter_chips, build_sort_state
 from apps.core.permissions import AuthenticatedReadWriteMixin, DeletePermissionMixin
 from apps.machines.forms import MachineCreateForm, MachineUpdateForm
 from apps.machines.models import Machine
@@ -24,6 +28,21 @@ class MachineListView(LoginRequiredMixin, AuthenticatedReadWriteMixin, ListView)
     context_object_name = 'machines'
     paginate_by = 20
 
+    SORTABLE_COLUMNS: ClassVar[dict[str, str]] = {
+        'name': 'name',
+        'reference': 'reference',
+        'branch': 'branch__name',
+        'created_at': 'created_at',
+    }
+    ALLOWED_ORDERINGS = frozenset(
+        ordering for field in SORTABLE_COLUMNS.values() for ordering in (field, f'-{field}')
+    )
+
+    def _get_ordering(self) -> str:
+        """Retourne le tri demandé s'il fait partie de la liste blanche."""
+        ordering = self.request.GET.get('ordering', '')
+        return ordering if ordering in self.ALLOWED_ORDERINGS else ''
+
     def get_queryset(self):
         filters = {}
         branch = self.request.GET.get('branch')
@@ -32,6 +51,9 @@ class MachineListView(LoginRequiredMixin, AuthenticatedReadWriteMixin, ListView)
         search = self.request.GET.get('search')
         if search:
             filters['search'] = search
+        ordering = self._get_ordering()
+        if ordering:
+            filters['ordering'] = ordering
         return machine_list(filters)
 
     def get_context_data(self, **kwargs):
@@ -41,6 +63,16 @@ class MachineListView(LoginRequiredMixin, AuthenticatedReadWriteMixin, ListView)
         context['branches'] = Branch.objects.all().order_by('name')
         context['selected_branch'] = self.request.GET.get('branch', '')
         context['search_query'] = self.request.GET.get('search', '')
+        context['active_filters'] = build_filter_chips(
+            self.request,
+            labels={'search': _('Recherche'), 'branch': _('Branche')},
+            displays={
+                'branch': {str(branch.pk): branch.name for branch in context['branches']},
+            },
+        )
+        context['sort'] = build_sort_state(
+            self.request, self.SORTABLE_COLUMNS, self._get_ordering()
+        )
         return context
 
 

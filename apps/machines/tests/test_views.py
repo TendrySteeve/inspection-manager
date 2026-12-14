@@ -61,6 +61,31 @@ class MachineListViewTests(TestCase):
         self.assertLess(content.index('Chariot élévateur'), content.index('Presse hydraulique'))
         self.assertLess(content.index('Presse hydraulique'), content.index('Tour CNC'))
 
+    def test_machine_list_sort_by_reference(self):
+        """Le tri par référence est pris en compte."""
+        response = self.client.get(self.list_url, {'ordering': 'reference'})
+        content = response.content.decode()
+        self.assertLess(content.index('MCH-001'), content.index('MCH-002'))
+        self.assertLess(content.index('MCH-002'), content.index('MCH-003'))
+
+    def test_machine_list_invalid_ordering_is_ignored(self):
+        """Un tri hors liste blanche est ignoré sans erreur."""
+        response = self.client.get(self.list_url, {'ordering': 'branch__password'})
+        self.assertEqual(response.status_code, 200)
+
+    def test_machine_list_shows_active_filter_chip(self):
+        """Un filtre actif est affiché sous forme de pastille retirable."""
+        response = self.client.get(self.list_url, {'branch': self.branch1.pk})
+        self.assertContains(response, 'filter-chip')
+        self.assertContains(response, 'aria-label="Retirer le filtre Branche : Production"')
+
+    def test_machine_list_has_filter_panel_and_mobile_list(self):
+        """Le panneau de filtres et la vue mobile en cartes sont présents."""
+        response = self.client.get(self.list_url)
+        self.assertContains(response, 'filter-panel')
+        self.assertContains(response, 'mobile-list')
+        self.assertContains(response, 'sort-link')
+
     def test_machine_list_hides_delete_for_regular_user(self):
         """Le lien de suppression n'est pas affiché aux utilisateurs standard."""
         response = self.client.get(self.list_url)
