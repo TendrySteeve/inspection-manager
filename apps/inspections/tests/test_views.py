@@ -322,6 +322,26 @@ class InspectionCreateViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'inspections/inspection_form.html')
 
+    def test_inspection_create_form_is_split_into_sections(self):
+        """Le formulaire est organisé en sections lisibles."""
+        response = self.client.get(self.create_url)
+        self.assertContains(response, 'form-section')
+        self.assertContains(response, 'Machine et date')
+        self.assertContains(response, 'Constat')
+        self.assertContains(response, 'Traitement')
+        self.assertContains(response, 'Informations complémentaires')
+
+    def test_inspection_create_form_groups_machines_by_branch(self):
+        """Le sélecteur de machine regroupe les machines par branche."""
+        response = self.client.get(self.create_url)
+        self.assertContains(response, '<optgroup label="Production">')
+
+    def test_inspection_create_form_loads_conditional_criticality_script(self):
+        """Le script de criticité conditionnelle est chargé et le champ masqué."""
+        response = self.client.get(self.create_url)
+        self.assertContains(response, 'js/inspection-form.js')
+        self.assertContains(response, 'data-criticality-field hidden')
+
     def test_inspection_create_success_without_anomaly(self):
         """Création d'une inspection valide sans anomalie."""
         response = self.client.post(
@@ -440,6 +460,11 @@ class InspectionUpdateViewTests(TestCase):
         response = self.client.get(self.update_url)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'inspections/inspection_form.html')
+
+    def test_inspection_update_form_shows_criticality_when_anomaly_exists(self):
+        """Le champ criticité est visible dès qu'une anomalie est enregistrée."""
+        response = self.client.get(self.update_url)
+        self.assertNotContains(response, 'data-criticality-field hidden')
 
     def test_inspection_update_success(self):
         """Modification d'une inspection valide."""

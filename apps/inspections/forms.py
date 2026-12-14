@@ -87,6 +87,8 @@ class InspectionForm(forms.ModelForm):
         self.fields['machine'].queryset = Machine.objects.select_related('branch').order_by(
             'branch__name', 'name'
         )
+        # Regrouper les machines par branche dans la liste déroulante
+        self.fields['machine'].choices = self._grouped_machine_choices()
         # Ajouter un choix vide pour la criticité
         self.fields['criticality'].choices = [
             ('', '--- Sélectionner ---'),
@@ -97,6 +99,18 @@ class InspectionForm(forms.ModelForm):
         self.fields['criticality'].required = False
         self.fields['estimated_intervention_minutes'].required = False
         self.fields['comment'].required = False
+
+    def _grouped_machine_choices(self) -> list[tuple]:
+        """Construit les choix de machines groupés par branche (optgroups)."""
+        groups: dict[str, list[tuple[int, str]]] = {}
+        for machine in self.fields['machine'].queryset:
+            groups.setdefault(machine.branch.name, []).append(
+                (machine.pk, f'{machine.name} ({machine.reference})')
+            )
+        return [
+            ('', '--- Sélectionner une machine ---'),
+            *groups.items(),
+        ]
 
     def clean(self):
         """Valide que la criticité est fournie si une anomalie est signalée."""

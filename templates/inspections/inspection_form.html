@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}
     {% if object %}{% trans "Modifier l'inspection" %}{% else %}{% trans "Nouvelle inspection" %}{% endif %}
@@ -16,7 +16,7 @@
 {% endblock %}
 
 {% block content %}
-<div>
+<div class="max-w-3xl">
     <div class="page-header">
         <div>
             <h1 class="page-title">
@@ -32,131 +32,167 @@
         </div>
     </div>
 
-    <div class="card max-w-3xl">
-        <div class="card-body">
-            <form method="post" novalidate>
-                {% csrf_token %}
+    <form method="post" novalidate data-inspection-form>
+        {% csrf_token %}
 
-                {% if form.non_field_errors %}
-                    <div class="alert alert-error mb-4" role="alert">
-                        {% for error in form.non_field_errors %}
-                            {{ error }}
-                        {% endfor %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-error mb-5" role="alert">
+                {% for error in form.non_field_errors %}
+                    {{ error }}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <fieldset class="form-section">
+            <legend class="form-section-title">
+                <span aria-hidden="true">1.</span> {% trans "Machine et date" %}
+            </legend>
+            <p class="form-section-description">
+                {% trans "Sélectionnez la machine inspectée et indiquez quand l'inspection a eu lieu." %}
+            </p>
+
+            <div class="space-y-5">
+                <div>
+                    <label for="{{ form.machine.id_for_label }}" class="form-label{% if form.machine.field.required %} required{% endif %}">
+                        {{ form.machine.label }}
+                    </label>
+                    {{ form.machine }}
+                    {% if form.machine.help_text %}
+                        <p class="form-help">{{ form.machine.help_text }}</p>
+                    {% endif %}
+                    {% if form.machine.errors %}
+                        <div class="form-error" role="alert">
+                            {% for error in form.machine.errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="{{ form.inspection_date.id_for_label }}" class="form-label{% if form.inspection_date.field.required %} required{% endif %}">
+                            {{ form.inspection_date.label }}
+                        </label>
+                        {{ form.inspection_date }}
+                        {% if form.inspection_date.errors %}
+                            <div class="form-error" role="alert">
+                                {% for error in form.inspection_date.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.inspection_time.id_for_label }}" class="form-label{% if form.inspection_time.field.required %} required{% endif %}">
+                            {{ form.inspection_time.label }}
+                        </label>
+                        {{ form.inspection_time }}
+                        {% if form.inspection_time.errors %}
+                            <div class="form-error" role="alert">
+                                {% for error in form.inspection_time.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+            <legend class="form-section-title">
+                <span aria-hidden="true">2.</span> {% trans "Constat" %}
+            </legend>
+            <p class="form-section-description">
+                {% trans "Décrivez l'anomalie constatée. Laissez vide si la machine est conforme." %}
+            </p>
+
+            <div class="space-y-5">
+                <div>
+                    <label for="{{ form.anomaly.id_for_label }}" class="form-label">
+                        {{ form.anomaly.label }}
+                    </label>
+                    {{ form.anomaly }}
+                    {% if form.anomaly.help_text %}
+                        <p class="form-help">{{ form.anomaly.help_text }}</p>
+                    {% endif %}
+                    {% if form.anomaly.errors %}
+                        <div class="form-error" role="alert">
+                            {% for error in form.anomaly.errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div data-criticality-field {% if not form.anomaly.value %}hidden{% endif %}>
+                    <label for="{{ form.criticality.id_for_label }}" class="form-label">
+                        {{ form.criticality.label }}
+                    </label>
+                    {{ form.criticality }}
+                    {% if form.criticality.help_text %}
+                        <p class="form-help">{{ form.criticality.help_text }}</p>
+                    {% endif %}
+                    {% if form.criticality.errors %}
+                        <div class="form-error" role="alert">
+                            {% for error in form.criticality.errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+            <legend class="form-section-title">
+                <span aria-hidden="true">3.</span> {% trans "Traitement" %}
+            </legend>
+            <p class="form-section-description">
+                {% trans "Estimez le temps d'intervention nécessaire pour traiter l'anomalie." %}
+            </p>
+
+            <div>
+                <label for="{{ form.estimated_intervention_minutes.id_for_label }}" class="form-label">
+                    {{ form.estimated_intervention_minutes.label }}
+                </label>
+                {{ form.estimated_intervention_minutes }}
+                {% if form.estimated_intervention_minutes.help_text %}
+                    <p class="form-help">{{ form.estimated_intervention_minutes.help_text }}</p>
+                {% endif %}
+                {% if form.estimated_intervention_minutes.errors %}
+                    <div class="form-error" role="alert">
+                        {% for error in form.estimated_intervention_minutes.errors %}{{ error }}{% endfor %}
                     </div>
                 {% endif %}
+            </div>
+        </fieldset>
 
-                <div class="space-y-5">
-                    <div>
-                        <label for="{{ form.machine.id_for_label }}" class="form-label{% if form.machine.field.required %} required{% endif %}">
-                            {{ form.machine.label }}
-                        </label>
-                        {{ form.machine }}
-                        {% if form.machine.help_text %}
-                            <p class="form-help">{{ form.machine.help_text }}</p>
-                        {% endif %}
-                        {% if form.machine.errors %}
-                            <div class="form-error" role="alert">
-                                {% for error in form.machine.errors %}{{ error }}{% endfor %}
-                            </div>
-                        {% endif %}
+        <fieldset class="form-section">
+            <legend class="form-section-title">
+                <span aria-hidden="true">4.</span> {% trans "Informations complémentaires" %}
+            </legend>
+            <p class="form-section-description">
+                {% trans "Ajoutez un commentaire ou tout élément utile au suivi." %}
+            </p>
+
+            <div>
+                <label for="{{ form.comment.id_for_label }}" class="form-label">
+                    {{ form.comment.label }}
+                </label>
+                {{ form.comment }}
+                {% if form.comment.errors %}
+                    <div class="form-error" role="alert">
+                        {% for error in form.comment.errors %}{{ error }}{% endfor %}
                     </div>
+                {% endif %}
+            </div>
+        </fieldset>
 
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div>
-                            <label for="{{ form.inspection_date.id_for_label }}" class="form-label{% if form.inspection_date.field.required %} required{% endif %}">
-                                {{ form.inspection_date.label }}
-                            </label>
-                            {{ form.inspection_date }}
-                            {% if form.inspection_date.errors %}
-                                <div class="form-error" role="alert">
-                                    {% for error in form.inspection_date.errors %}{{ error }}{% endfor %}
-                                </div>
-                            {% endif %}
-                        </div>
-
-                        <div>
-                            <label for="{{ form.inspection_time.id_for_label }}" class="form-label{% if form.inspection_time.field.required %} required{% endif %}">
-                                {{ form.inspection_time.label }}
-                            </label>
-                            {{ form.inspection_time }}
-                            {% if form.inspection_time.errors %}
-                                <div class="form-error" role="alert">
-                                    {% for error in form.inspection_time.errors %}{{ error }}{% endfor %}
-                                </div>
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <div>
-                        <label for="{{ form.anomaly.id_for_label }}" class="form-label">
-                            {{ form.anomaly.label }}
-                        </label>
-                        {{ form.anomaly }}
-                        {% if form.anomaly.help_text %}
-                            <p class="form-help">{{ form.anomaly.help_text }}</p>
-                        {% endif %}
-                        {% if form.anomaly.errors %}
-                            <div class="form-error" role="alert">
-                                {% for error in form.anomaly.errors %}{{ error }}{% endfor %}
-                            </div>
-                        {% endif %}
-                    </div>
-
-                    <div>
-                        <label for="{{ form.criticality.id_for_label }}" class="form-label">
-                            {{ form.criticality.label }}
-                        </label>
-                        {{ form.criticality }}
-                        {% if form.criticality.help_text %}
-                            <p class="form-help">{{ form.criticality.help_text }}</p>
-                        {% endif %}
-                        {% if form.criticality.errors %}
-                            <div class="form-error" role="alert">
-                                {% for error in form.criticality.errors %}{{ error }}{% endfor %}
-                            </div>
-                        {% endif %}
-                    </div>
-
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div>
-                            <label for="{{ form.estimated_intervention_minutes.id_for_label }}" class="form-label">
-                                {{ form.estimated_intervention_minutes.label }}
-                            </label>
-                            {{ form.estimated_intervention_minutes }}
-                            {% if form.estimated_intervention_minutes.help_text %}
-                                <p class="form-help">{{ form.estimated_intervention_minutes.help_text }}</p>
-                            {% endif %}
-                            {% if form.estimated_intervention_minutes.errors %}
-                                <div class="form-error" role="alert">
-                                    {% for error in form.estimated_intervention_minutes.errors %}{{ error }}{% endfor %}
-                                </div>
-                            {% endif %}
-                        </div>
-
-                        <div>
-                            <label for="{{ form.comment.id_for_label }}" class="form-label">
-                                {{ form.comment.label }}
-                            </label>
-                            {{ form.comment }}
-                            {% if form.comment.errors %}
-                                <div class="form-error" role="alert">
-                                    {% for error in form.comment.errors %}{{ error }}{% endfor %}
-                                </div>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-6 flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-4">
-                    <a href="{% url 'inspections:inspection_list' %}" class="btn btn-secondary">
-                        {% trans "Annuler" %}
-                    </a>
-                    <button type="submit" class="btn btn-primary">
-                        {% if object %}{% trans "Enregistrer" %}{% else %}{% trans "Créer" %}{% endif %}
-                    </button>
-                </div>
-            </form>
+        <div class="form-actions">
+            <a href="{% url 'inspections:inspection_list' %}" class="btn btn-secondary">
+                {% trans "Annuler" %}
+            </a>
+            <button type="submit" class="btn btn-primary">
+                {% if object %}{% trans "Enregistrer" %}{% else %}{% trans "Créer" %}{% endif %}
+            </button>
         </div>
-    </div>
+    </form>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/inspection-form.js' %}" defer></script>
 {% endblock %}

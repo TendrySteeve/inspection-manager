@@ -288,6 +288,23 @@
         @apply border-t border-slate-200 p-5;
     }
 
+    /* Sections de formulaire (fieldset) */
+    .form-section {
+        @apply mb-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm;
+    }
+
+    .form-section-title {
+        @apply mb-1 flex items-center gap-2 text-base font-semibold text-slate-900;
+    }
+
+    .form-section-description {
+        @apply mb-4 text-sm text-slate-500;
+    }
+
+    .form-actions {
+        @apply flex flex-wrap justify-end gap-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm;
+    }
+
     /* Filtres actifs sous forme de pastilles retirables. */
     .filter-chips {
         @apply mb-6 flex flex-wrap items-center gap-2;
