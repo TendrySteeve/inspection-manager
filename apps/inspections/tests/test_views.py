@@ -290,6 +290,18 @@ class InspectionDetailViewTests(TestCase):
         self.assertContains(response, 'Créée le')
         self.assertContains(response, 'Modifiée le')
 
+    def test_inspection_detail_has_status_badge_and_cross_links(self):
+        """Le détail affiche le statut et des liens vers la machine et la création."""
+        response = self.client.get(self.detail_url)
+
+        self.assertContains(response, 'Anomalie')
+        self.assertContains(response, '<time datetime="2024-01-15">')
+        self.assertContains(response, self.machine.get_absolute_url())
+        self.assertContains(
+            response,
+            f'{reverse("inspections:inspection_create")}?machine={self.machine.pk}',
+        )
+
     def test_inspection_detail_404(self):
         """Une inspection inexistante retourne 404."""
         url = reverse('inspections:inspection_detail', kwargs={'pk': 99999})
@@ -321,6 +333,11 @@ class InspectionCreateViewTests(TestCase):
         response = self.client.get(self.create_url)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'inspections/inspection_form.html')
+
+    def test_inspection_create_preselects_machine_from_query(self):
+        """La machine passée dans l'URL est présélectionnée."""
+        response = self.client.get(self.create_url, {'machine': self.machine.pk})
+        self.assertContains(response, f'<option value="{self.machine.pk}" selected>')
 
     def test_inspection_create_form_is_split_into_sections(self):
         """Le formulaire est organisé en sections lisibles."""

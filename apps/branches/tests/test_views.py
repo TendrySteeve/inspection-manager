@@ -93,6 +93,19 @@ class BranchDetailViewTests(TestCase):
         self.assertContains(response, 'Créée le')
         self.assertContains(response, 'Modifiée le')
 
+    def test_branch_detail_shows_machines_and_create_link(self):
+        """Le détail affiche le nombre de machines et permet d'en créer une."""
+        self.branch.machines.create(name='Tour CNC', reference='MCH-001')
+
+        response = self.client.get(self.detail_url)
+
+        self.assertContains(response, '1 machine(s)')
+        self.assertContains(response, 'Tour CNC')
+        self.assertContains(
+            response,
+            f'{reverse("machines:machine_create")}?branch={self.branch.pk}',
+        )
+
     def test_branch_detail_404(self):
         """Une branche inexistante retourne 404."""
         url = reverse('branches:branch_detail', kwargs={'pk': 99999})

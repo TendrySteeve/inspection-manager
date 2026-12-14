@@ -2,6 +2,8 @@
 Tests pour les vues, selectors et services de l'application machines.
 """
 
+from datetime import date, time
+
 from django.core.exceptions import ValidationError
 from django.test import Client, TestCase
 from django.urls import reverse
@@ -171,6 +173,91 @@ class MachineDetailViewTests(TestCase):
         self.assertRedirects(response, f'{reverse("accounts:login")}?next={self.detail_url}')
 
 
+class MachineDetailInspectionSummaryTests(TestCase):
+    """Tests du résumé des inspections sur la fiche machine."""
+
+    def setUp(self):
+        self.client = Client()
+        self.user = User.objects.create_user(username='testuser', password='testpass123')
+        self.client.force_login(self.user)
+        self.branch = Branch.objects.create(name='Production')
+        self.machine = Machine.objects.create(
+            name='Tour CNC', reference='MCH-001', branch=self.branch
+        )
+        self.detail_url = reverse('machines:machine_detail', kwargs={'pk': self.machine.pk})
+        self.machine.inspections.create(
+            inspection_date=date(2024, 1, 10),
+            inspection_time=time(9, 0),
+            anomaly='',
+            created_by=self.user,
+        )
+        self.machine.inspections.create(
+            inspection_date=date(2024, 1, 15),
+            inspection_time=time(10, 30),
+            anomaly='Usure anormale',
+            criticality='HIGH',
+            created_by=self.user,
+        )
+
+    def test_machine_detail_shows_inspection_counts(self):
+        """La fiche machine affiche le nombre d'inspections et d'anomalies."""
+        response = self.client.get(self.detail_url)
+
+        self.assertEqual(response.context['inspection_count'], 2)
+        self.assertEqual(response.context['anomaly_count'], 1)
+        self.assertEqual(len(response.context['recent_inspections']), 2)
+        self.assertContains(response, 'Anomalies signalées')
+        self.assertContains(response, 'Dernière inspection')
+        self.assertContains(response, 'Usure anormale')
+
+    def test_machine_detail_last_inspection_is_the_most_recent(self):
+        """La dernière inspection correspond à la plus récente."""
+        response = self.client.get(self.detail_url)
+
+        last_inspection = response.context['last_inspection']
+        self.assertEqual(last_inspection.inspection_date, date(2024, 1, 15))
+
+    def test_machine_detail_limits_recent_inspections_to_five(self):
+        """Le résumé se limite aux cinq inspections les plus récentes."""
+        for day in range(1, 6):
+            self.machine.inspections.create(
+                inspection_date=date(2024, 2, day),
+                inspection_time=time(8, 0),
+                anomaly='',
+                created_by=self.user,
+            )
+
+        response = self.client.get(self.detail_url)
+
+        self.assertEqual(response.context['inspection_count'], 7)
+        self.assertEqual(len(response.context['recent_inspections']), 5)
+
+    def test_machine_detail_links_preselect_machine(self):
+        """Les liens vers l'historique et la création présélectionnent la machine."""
+        response = self.client.get(self.detail_url)
+
+        self.assertContains(
+            response,
+            f'{reverse("inspections:inspection_list")}?machine={self.machine.pk}',
+        )
+        self.assertContains(
+            response,
+            f'{reverse("inspections:inspection_create")}?machine={self.machine.pk}',
+        )
+
+    def test_machine_detail_empty_state_links_to_create(self):
+        """Sans inspection, la fiche propose d'en créer une pour cette machine."""
+        empty_machine = Machine.objects.create(
+            name='Presse', reference='MCH-002', branch=self.branch
+        )
+        response = self.client.get(
+            reverse('machines:machine_detail', kwargs={'pk': empty_machine.pk})
+        )
+
+        self.assertContains(response, 'Aucune inspection pour cette machine')
+        self.assertContains(response, 'Créer la première inspection')
+
+
 class MachineCreateViewTests(TestCase):
     """Tests pour la vue de création d'une machine."""
 
@@ -186,6 +273,11 @@ class MachineCreateViewTests(TestCase):
         response = self.client.get(self.create_url)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'machines/machine_form.html')
+
+    def test_machine_create_preselects_branch_from_query(self):
+        """La branche passée dans l'URL est présélectionnée."""
+        response = self.client.get(self.create_url, {'branch': self.branch.pk})
+        self.assertContains(response, f'<option value="{self.branch.pk}" selected>')
 
     def test_machine_create_success(self):
         """Création d'une machine valide."""

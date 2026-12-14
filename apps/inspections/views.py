@@ -146,9 +146,17 @@ class InspectionCreateView(LoginRequiredMixin, AuthenticatedReadWriteMixin, Crea
     template_name = 'inspections/inspection_form.html'
     success_url = reverse_lazy('inspections:inspection_list')
 
+    def get_initial(self):
+        """Présélectionne la machine fournie dans l'URL."""
+        initial = super().get_initial()
+        machine = self.request.GET.get('machine')
+        if machine:
+            initial['machine'] = machine
+        return initial
+
     def form_valid(self, form):
         try:
-            create_inspection(
+            inspection = create_inspection(
                 machine=form.cleaned_data['machine'],
                 inspection_date=form.cleaned_data['inspection_date'],
                 inspection_time=form.cleaned_data['inspection_time'],
@@ -159,6 +167,9 @@ class InspectionCreateView(LoginRequiredMixin, AuthenticatedReadWriteMixin, Crea
                 created_by=self.request.user,
             )
             messages.success(self.request, 'Inspection créée avec succès.')
+            machine_id = self.request.GET.get('machine')
+            if machine_id and machine_id == str(inspection.machine_id):
+                return HttpResponseRedirect(inspection.machine.get_absolute_url())
             return HttpResponseRedirect(self.success_url)
         except ValidationError as e:
             form.add_error(None, e)

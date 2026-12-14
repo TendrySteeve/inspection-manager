@@ -99,7 +99,7 @@
                 </div>
 
                 <div class="mt-6 flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-4">
-                    <a href="{% url 'machines:machine_list' %}" class="btn btn-secondary">
+                    <a href="{% if object %}{{ object.get_absolute_url }}{% elif request.GET.branch %}{% url 'branches:branch_detail' request.GET.branch %}{% else %}{% url 'machines:machine_list' %}{% endif %}" class="btn btn-secondary">
                         {% trans "Annuler" %}
                     </a>
                     <button type="submit" class="btn btn-primary">

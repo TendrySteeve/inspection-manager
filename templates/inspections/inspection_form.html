@@ -182,7 +182,7 @@
         </fieldset>
 
         <div class="form-actions">
-            <a href="{% url 'inspections:inspection_list' %}" class="btn btn-secondary">
+            <a href="{% if object %}{{ object.get_absolute_url }}{% elif request.GET.machine %}{% url 'machines:machine_detail' request.GET.machine %}{% else %}{% url 'inspections:inspection_list' %}{% endif %}" class="btn btn-secondary">
                 {% trans "Annuler" %}
             </a>
             <button type="submit" class="btn btn-primary">

@@ -17,13 +17,28 @@
 <div>
     <div class="page-header">
         <div>
-            <h1 class="page-title">{{ inspection.machine.name }}</h1>
+            <div class="flex flex-wrap items-center gap-3">
+                <h1 class="page-title">{{ inspection.machine.name }}</h1>
+                {% if inspection.anomaly %}
+                    <span class="badge badge-warning">{% trans "Anomalie" %}</span>
+                {% else %}
+                    <span class="badge badge-success">{% trans "Conforme" %}</span>
+                {% endif %}
+            </div>
             <p class="page-subtitle">
-                {% trans "Inspection du" %} {{ inspection.inspection_date|date:"d/m/Y" }}
-                {% trans "à" %} {{ inspection.inspection_time|date:"H:i" }}
+                {% trans "Inspection du" %}
+                <time datetime="{{ inspection.inspection_date|date:'Y-m-d' }}">{{ inspection.inspection_date|date:"d/m/Y" }}</time>
+                {% trans "à" %}
+                <time datetime="{{ inspection.inspection_time|date:'H:i' }}">{{ inspection.inspection_time|date:"H:i" }}</time>
             </p>
         </div>
         <div class="page-actions">
+            <a href="{% url 'inspections:inspection_create' %}?machine={{ inspection.machine.pk }}" class="btn btn-primary">
+                {% trans "Nouvelle inspection" %}
+            </a>
+            <a href="{{ inspection.machine.get_absolute_url }}" class="btn btn-secondary">
+                {% trans "Voir la machine" %}
+            </a>
             <a href="{{ inspection.get_update_url }}" class="btn btn-secondary">
                 {% trans "Modifier" %}
             </a>
@@ -32,9 +47,6 @@
                     {% trans "Supprimer" %}
                 </a>
             {% endif %}
-            <a href="{% url 'inspections:inspection_list' %}" class="btn btn-secondary">
-                {% trans "Retour à l'historique" %}
-            </a>
         </div>
     </div>
 
@@ -63,11 +75,15 @@
                     </div>
                     <div>
                         <dt class="detail-label">{% trans "Date d'inspection" %}</dt>
-                        <dd class="detail-value">{{ inspection.inspection_date|date:"d/m/Y" }}</dd>
+                        <dd class="detail-value">
+                            <time datetime="{{ inspection.inspection_date|date:'Y-m-d' }}">{{ inspection.inspection_date|date:"d/m/Y" }}</time>
+                        </dd>
                     </div>
                     <div>
                         <dt class="detail-label">{% trans "Heure d'inspection" %}</dt>
-                        <dd class="detail-value">{{ inspection.inspection_time|date:"H:i" }}</dd>
+                        <dd class="detail-value">
+                            <time datetime="{{ inspection.inspection_time|date:'H:i' }}">{{ inspection.inspection_time|date:"H:i" }}</time>
+                        </dd>
                     </div>
                     <div>
                         <dt class="detail-label">{% trans "Anomalie" %}</dt>

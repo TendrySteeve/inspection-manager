@@ -19,13 +19,16 @@
         <div>
             <h1 class="page-title">{{ machine.name }}</h1>
             <p class="page-subtitle">
-                {% trans "Référence" %} <span class="font-mono">{{ machine.reference }}</span>
-                · {{ machine.branch.name }}
+                <span class="font-mono">{{ machine.reference }}</span>
+                · <a href="{% url 'branches:branch_detail' machine.branch.pk %}">{{ machine.branch.name }}</a>
             </p>
         </div>
         <div class="page-actions">
-            <a href="{% url 'inspections:inspection_create' %}" class="btn btn-primary">
+            <a href="{% url 'inspections:inspection_create' %}?machine={{ machine.pk }}" class="btn btn-primary">
                 {% trans "Nouvelle inspection" %}
+            </a>
+            <a href="{% url 'inspections:inspection_list' %}?machine={{ machine.pk }}" class="btn btn-secondary">
+                {% trans "Historique complet" %}
             </a>
             <a href="{{ machine.get_update_url }}" class="btn btn-secondary">
                 {% trans "Modifier" %}
@@ -35,9 +38,30 @@
                     {% trans "Supprimer" %}
                 </a>
             {% endif %}
-            <a href="{% url 'machines:machine_list' %}" class="btn btn-secondary">
-                {% trans "Retour à la liste" %}
-            </a>
+        </div>
+    </div>
+
+    <div class="mb-6 grid gap-4 sm:grid-cols-3">
+        <div class="kpi-card">
+            <p class="kpi-title">{% trans "Inspections" %}</p>
+            <p class="kpi-value">{{ inspection_count }}</p>
+        </div>
+        <div class="kpi-card">
+            <p class="kpi-title">{% trans "Anomalies signalées" %}</p>
+            <p class="kpi-value{% if anomaly_count %} text-red-600{% endif %}">{{ anomaly_count }}</p>
+        </div>
+        <div class="kpi-card">
+            <p class="kpi-title">{% trans "Dernière inspection" %}</p>
+            {% if last_inspection %}
+                <p class="kpi-value text-xl">
+                    <a href="{{ last_inspection.get_absolute_url }}">
+                        <time datetime="{{ last_inspection.inspection_date|date:'Y-m-d' }}">{{ last_inspection.inspection_date|date:"d/m/Y" }}</time>
+                    </a>
+                </p>
+                <p class="mt-1 text-sm text-slate-500">{{ last_inspection.inspection_time|date:"H:i" }}</p>
+            {% else %}
+                <p class="kpi-value text-xl text-slate-400">—</p>
+            {% endif %}
         </div>
     </div>
 
@@ -82,34 +106,49 @@
 
         <div class="card">
             <div class="card-header">
-                <h2 class="card-title">{% trans "Inspections récentes" %}</h2>
+                <h2 class="card-title">{% trans "Dernières inspections" %}</h2>
                 <a href="{% url 'inspections:inspection_list' %}?machine={{ machine.pk }}" class="text-sm font-medium">
                     {% trans "Tout voir" %}
                 </a>
             </div>
             <div class="card-body">
-                {% with inspections=machine.inspections.all|slice:":5" %}
-                    {% if inspections %}
-                        <ul class="space-y-2">
-                            {% for inspection in inspections %}
-                                <li class="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2">
+                {% if recent_inspections %}
+                    <ul class="space-y-2">
+                        {% for inspection in recent_inspections %}
+                            <li class="rounded-lg bg-slate-50 px-3 py-2">
+                                <div class="flex items-center justify-between gap-3">
                                     <a href="{{ inspection.get_absolute_url }}" class="font-medium">
-                                        {{ inspection.inspection_date|date:"d/m/Y" }} - {{ inspection.inspection_time|date:"H:i" }}
+                                        <time datetime="{{ inspection.inspection_date|date:'Y-m-d' }}">{{ inspection.inspection_date|date:"d/m/Y" }}</time>
+                                        · {{ inspection.inspection_time|date:"H:i" }}
                                     </a>
                                     {% if inspection.anomaly %}
-                                        <span class="badge badge-warning">{% trans "Anomalie" %}</span>
+                                        {% if inspection.criticality %}
+                                            <span class="badge badge-{{ inspection.criticality|lower }}">
+                                                {{ inspection.get_criticality_display }}
+                                            </span>
+                                        {% else %}
+                                            <span class="badge badge-warning">{% trans "Anomalie" %}</span>
+                                        {% endif %}
                                     {% else %}
-                                        <span class="badge badge-success">{% trans "OK" %}</span>
+                                        <span class="badge badge-success">{% trans "Conforme" %}</span>
                                     {% endif %}
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    {% else %}
-                        <p class="py-4 text-center text-sm text-slate-500">
+                                </div>
+                                {% if inspection.anomaly %}
+                                    <p class="mt-1 text-sm text-slate-600">{{ inspection.anomaly|truncatechars:100 }}</p>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="py-6 text-center">
+                        <p class="text-sm text-slate-500">
                             {% trans "Aucune inspection pour cette machine." %}
                         </p>
-                    {% endif %}
-                {% endwith %}
+                        <a href="{% url 'inspections:inspection_create' %}?machine={{ machine.pk }}" class="btn btn-primary mt-4">
+                            {% trans "Créer la première inspection" %}
+                        </a>
+                    </div>
+                {% endif %}
             </div>
         </div>
     </div>

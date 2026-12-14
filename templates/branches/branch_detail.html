@@ -21,6 +21,9 @@
             <p class="page-subtitle">{% trans "Détail de la branche" %}</p>
         </div>
         <div class="page-actions">
+            <a href="{% url 'machines:machine_create' %}?branch={{ branch.pk }}" class="btn btn-primary">
+                {% trans "Nouvelle machine" %}
+            </a>
             <a href="{% url 'branches:branch_update' branch.pk %}" class="btn btn-secondary">
                 {% trans "Modifier" %}
             </a>
@@ -29,9 +32,6 @@
                     {% trans "Supprimer" %}
                 </a>
             {% endif %}
-            <a href="{% url 'branches:branch_list' %}" class="btn btn-secondary">
-                {% trans "Retour à la liste" %}
-            </a>
         </div>
     </div>
 
@@ -72,20 +72,28 @@
             <div class="card-body">
                 {% with machines=branch.machines.all %}
                     {% if machines %}
+                        <p class="mb-3 text-sm text-slate-500">
+                            {{ machines|length }} {% trans "machine(s)" %}
+                        </p>
                         <ul class="space-y-2">
                             {% for machine in machines %}
                                 <li class="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2">
                                     <a href="{{ machine.get_absolute_url }}" class="font-medium">
                                         {{ machine.name }}
                                     </a>
-                                    <span class="text-sm text-slate-500">{{ machine.reference }}</span>
+                                    <span class="font-mono text-sm text-slate-500">{{ machine.reference }}</span>
                                 </li>
                             {% endfor %}
                         </ul>
                     {% else %}
-                        <p class="py-4 text-center text-sm text-slate-500">
-                            {% trans "Aucune machine associée à cette branche." %}
-                        </p>
+                        <div class="py-6 text-center">
+                            <p class="text-sm text-slate-500">
+                                {% trans "Aucune machine associée à cette branche." %}
+                            </p>
+                            <a href="{% url 'machines:machine_create' %}?branch={{ branch.pk }}" class="btn btn-primary mt-4">
+                                {% trans "Créer la première machine" %}
+                            </a>
+                        </div>
                     {% endif %}
                 {% endwith %}
             </div>

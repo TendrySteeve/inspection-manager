@@ -7,6 +7,7 @@ from typing import ClassVar
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import ValidationError
+from django.db.models import Count, Q
 from django.http import HttpResponseRedirect
 from django.urls import reverse_lazy
 from django.utils.translation import gettext as _
@@ -93,6 +94,21 @@ class MachineDetailView(LoginRequiredMixin, AuthenticatedReadWriteMixin, DetailV
             raise Http404('Machine non trouvée')
         return machine
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        inspections = self.object.inspections.all()
+        stats = inspections.aggregate(
+            total=Count('pk'),
+            anomalies=Count('pk', filter=~Q(anomaly='')),
+        )
+        recent_inspections = list(inspections[:5])
+
+        context['inspection_count'] = stats['total']
+        context['anomaly_count'] = stats['anomalies']
+        context['recent_inspections'] = recent_inspections
+        context['last_inspection'] = recent_inspections[0] if recent_inspections else None
+        return context
+
 
 class MachineCreateView(LoginRequiredMixin, AuthenticatedReadWriteMixin, CreateView):
     """Crée une nouvelle machine."""
@@ -102,15 +118,26 @@ class MachineCreateView(LoginRequiredMixin, AuthenticatedReadWriteMixin, CreateV
     template_name = 'machines/machine_form.html'
     success_url = reverse_lazy('machines:machine_list')
 
+    def get_initial(self):
+        """Présélectionne la branche fournie dans l'URL."""
+        initial = super().get_initial()
+        branch = self.request.GET.get('branch')
+        if branch:
+            initial['branch'] = branch
+        return initial
+
     def form_valid(self, form):
         try:
-            create_machine(
+            machine = create_machine(
                 name=form.cleaned_data['name'],
                 reference=form.cleaned_data['reference'],
                 branch=form.cleaned_data['branch'],
                 description=form.cleaned_data['description'],
             )
             messages.success(self.request, 'Machine créée avec succès.')
+            branch_id = self.request.GET.get('branch')
+            if branch_id and branch_id == str(machine.branch_id):
+                return HttpResponseRedirect(machine.branch.get_absolute_url())
             return HttpResponseRedirect(self.success_url)
         except ValidationError as e:
             form.add_error(None, e)
