@@ -49,6 +49,8 @@ class LoginViewTests(TestCase):
             "Saisissez un nom d'utilisateur et un mot de passe valides",
             str(response.context['form'].errors).replace(chr(8217), "'"),
         )
+        # L'erreur globale doit être visible dans la page, pas seulement dans le formulaire.
+        self.assertContains(response, 'alert-error')
         self.assertFalse(response.wsgi_request.user.is_authenticated)
 
     def test_login_failure_nonexistent_user(self):

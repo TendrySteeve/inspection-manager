@@ -4,88 +4,104 @@
 {% block title %}{% trans "Liste des branches" %}{% endblock %}
 
 {% block content %}
-<div class="container mx-auto px-4 py-6">
-    <div class="flex justify-between items-center mb-6">
-        <h1 class="text-2xl font-bold text-gray-900">{% trans "Branches" %}</h1>
+<div>
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">{% trans "Branches" %}</h1>
+            <p class="page-subtitle">{% trans "Organisez les machines par branche de l'entreprise." %}</p>
+        </div>
+        <div class="page-actions">
+            <a href="{% url 'branches:branch_create' %}" class="btn btn-primary">
+                {% trans "Nouvelle branche" %}
+            </a>
+        </div>
     </div>
-
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags }} mb-4">{{ message }}</div>
-        {% endfor %}
-    {% endif %}
 
     <div class="card">
         <div class="card-header">
-            <h2 class="text-lg font-semibold">{% trans "Liste des branches" %}</h2>
+            <h2 class="card-title">{% trans "Liste des branches" %}</h2>
+            <span class="text-sm text-slate-500">
+                {{ paginator.count }} {% trans "branche(s)" %}
+            </span>
         </div>
-        <div class="card-body p-0">
-            {% if branches %}
-                <div class="overflow-x-auto">
-                    <table class="table table-striped w-full">
-                        <thead>
-                            <tr class="bg-gray-50">
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{% trans "Nom" %}</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{% trans "Description" %}</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{% trans "Cr&#233;e le" %}</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{% trans "Modifie le" %}</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{% trans "Actions" %}</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-200">
-                            {% for branch in branches %}
-                                <tr class="hover:bg-gray-50">
-                                    <td class="px-4 py-3 text-sm font-medium text-gray-900">
-                                        <a href="{{ branch.get_absolute_url }}" class="text-primary-600 hover:text-primary-900">
-                                            {{ branch.name }}
-                                        </a>
-                                    </td>
-                                    <td class="px-4 py-3 text-sm text-gray-700">
-                                        {{ branch.description|truncatechars:100|default:"&#8212;" }}
-                                    </td>
-                                    <td class="px-4 py-3 text-sm text-gray-700">
-                                        {{ branch.created_at|date:"d/m/Y H:i" }}
-                                    </td>
-                                    <td class="px-4 py-3 text-sm text-gray-700">
-                                        {{ branch.updated_at|date:"d/m/Y H:i" }}
-                                    </td>
-                                    <td class="px-4 py-3 text-sm">
-                                        <a href="{{ branch.get_absolute_url }}" class="text-primary-600 hover:text-primary-900 mr-3">
+
+        {% if branches %}
+            <div class="table-container rounded-none border-0">
+                <table class="table table-striped">
+                    <caption class="sr-only">{% trans "Liste des branches de l'entreprise" %}</caption>
+                    <thead>
+                        <tr>
+                            <th>{% trans "Nom" %}</th>
+                            <th>{% trans "Description" %}</th>
+                            <th>{% trans "Créée le" %}</th>
+                            <th>{% trans "Modifiée le" %}</th>
+                            <th class="text-right">{% trans "Actions" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for branch in branches %}
+                            <tr>
+                                <td class="font-medium">
+                                    <a href="{{ branch.get_absolute_url }}">{{ branch.name }}</a>
+                                </td>
+                                <td class="text-slate-600">
+                                    {{ branch.description|truncatechars:100|default:"—" }}
+                                </td>
+                                <td class="whitespace-nowrap text-slate-600">
+                                    {{ branch.created_at|date:"d/m/Y H:i" }}
+                                </td>
+                                <td class="whitespace-nowrap text-slate-600">
+                                    {{ branch.updated_at|date:"d/m/Y H:i" }}
+                                </td>
+                                <td>
+                                    <div class="flex items-center justify-end gap-1 whitespace-nowrap">
+                                        <a href="{{ branch.get_absolute_url }}" class="btn btn-link btn-sm">
                                             {% trans "Voir" %}
                                         </a>
-                                    </td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+                                        <a href="{% url 'branches:branch_update' branch.pk %}" class="btn btn-link btn-sm">
+                                            {% trans "Modifier" %}
+                                        </a>
+                                        {% if user.is_superuser %}
+                                            <a href="{% url 'branches:branch_delete' branch.pk %}" class="btn btn-link btn-sm text-red-600 hover:text-red-700">
+                                                {% trans "Supprimer" %}
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
 
-                <!-- Pagination -->
-                {% if is_paginated %}
-                    <div class="px-4 py-3 flex items-center justify-between border-t border-gray-200">
-                        <div class="text-sm text-gray-700">
-                            {% trans "Page" %} {{ page_obj.number }} {% trans "sur" %} {{ paginator.num_pages }}
-                        </div>
-                        <div class="flex space-x-2">
-                            {% if page_obj.has_previous %}
-                                <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-secondary btn-sm">
-                                    {% trans "Precedente" %}
-                                </a>
-                            {% endif %}
-                            {% if page_obj.has_next %}
-                                <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary btn-sm">
-                                    {% trans "Suivante" %}
-                                </a>
-                            {% endif %}
-                        </div>
-                    </div>
-                {% endif %}
-            {% else %}
-                <div class="p-8 text-center">
-                    <p class="text-gray-500 mb-4">{% trans "Aucune branche trouvee." %}</p>
+            {% if is_paginated %}
+                <div class="flex flex-col gap-3 border-t border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                    <p class="text-sm text-slate-500">
+                        {% trans "Page" %} {{ page_obj.number }} {% trans "sur" %} {{ paginator.num_pages }}
+                    </p>
+                    <nav class="pagination mt-0" aria-label="Pagination des branches">
+                        {% if page_obj.has_previous %}
+                            <a href="{% querystring page=page_obj.previous_page_number %}">
+                                {% trans "Précédente" %}
+                            </a>
+                        {% endif %}
+                        <span class="current" aria-current="page">{{ page_obj.number }}</span>
+                        {% if page_obj.has_next %}
+                            <a href="{% querystring page=page_obj.next_page_number %}">
+                                {% trans "Suivante" %}
+                            </a>
+                        {% endif %}
+                    </nav>
                 </div>
             {% endif %}
-        </div>
+        {% else %}
+            <div class="empty-state">
+                <p class="text-slate-500">{% trans "Aucune branche trouvée." %}</p>
+                <a href="{% url 'branches:branch_create' %}" class="btn btn-primary mt-4">
+                    {% trans "Créer la première branche" %}
+                </a>
+            </div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

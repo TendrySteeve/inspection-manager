@@ -4,47 +4,101 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Gestion et suivi des inspections de machines industrielles.">
+    <meta name="theme-color" content="#2563eb">
     <title>{% block title %}Inspection Manager{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body class="flex min-h-screen flex-col">
+    <a href="#main-content" class="skip-link">Aller au contenu principal</a>
+
     <header class="site-header">
-        <div class="container">
-            <h1 class="site-title"><a href="{% url 'dashboard:dashboard_index' %}">Inspection Manager</a></h1>
-            <nav class="main-nav">
-                {% if user.is_authenticated %}
-                    <ul class="nav-list">
-                        <li><a href="{% url 'dashboard:dashboard_index' %}">Tableau de bord</a></li>
-                    </ul>
-                    <div class="user-menu">
-                        <span class="user-name">{{ user.username }}</span>
-                        <form action="{% url 'accounts:logout' %}" method="post" class="logout-form">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-link">Déconnexion</button>
-                        </form>
-                    </div>
-                {% endif %}
-            </nav>
+        <div class="site-container flex items-center justify-between gap-3 py-3">
+            <a href="{% url 'dashboard:dashboard_index' %}" class="site-title">
+                Inspection<span>Manager</span>
+            </a>
+
+            {% if user.is_authenticated %}
+                {% with current_app=request.resolver_match.app_name %}
+                    <nav class="main-nav" aria-label="Navigation principale">
+                        <a href="{% url 'dashboard:dashboard_index' %}" class="nav-link {% if current_app == 'dashboard' %}nav-link-active{% endif %}">
+                            Tableau de bord
+                        </a>
+                        <a href="{% url 'inspections:inspection_list' %}" class="nav-link {% if current_app == 'inspections' %}nav-link-active{% endif %}">
+                            Inspections
+                        </a>
+                        <a href="{% url 'machines:machine_list' %}" class="nav-link {% if current_app == 'machines' %}nav-link-active{% endif %}">
+                            Machines
+                        </a>
+                        <a href="{% url 'branches:branch_list' %}" class="nav-link {% if current_app == 'branches' %}nav-link-active{% endif %}">
+                            Branches
+                        </a>
+                    </nav>
+                {% endwith %}
+
+                <div class="user-menu">
+                    <span class="user-name">{{ user.username }}</span>
+                    {% if user.is_superuser %}
+                        <span class="badge badge-info">Admin</span>
+                    {% endif %}
+                    <form action="{% url 'accounts:logout' %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-ghost btn-sm">Déconnexion</button>
+                    </form>
+                </div>
+
+                {% with current_app=request.resolver_match.app_name %}
+                    <details class="mobile-nav">
+                        <summary class="btn btn-secondary btn-sm">Menu</summary>
+                        <div class="mobile-nav-panel">
+                            <a href="{% url 'dashboard:dashboard_index' %}" class="mobile-nav-link {% if current_app == 'dashboard' %}mobile-nav-link-active{% endif %}">
+                                Tableau de bord
+                            </a>
+                            <a href="{% url 'inspections:inspection_list' %}" class="mobile-nav-link {% if current_app == 'inspections' %}mobile-nav-link-active{% endif %}">
+                                Inspections
+                            </a>
+                            <a href="{% url 'machines:machine_list' %}" class="mobile-nav-link {% if current_app == 'machines' %}mobile-nav-link-active{% endif %}">
+                                Machines
+                            </a>
+                            <a href="{% url 'branches:branch_list' %}" class="mobile-nav-link {% if current_app == 'branches' %}mobile-nav-link-active{% endif %}">
+                                Branches
+                            </a>
+                            <div class="my-2 border-t border-slate-200"></div>
+                            <p class="px-3 py-1 text-xs text-slate-500">
+                                Connecté : <span class="font-medium text-slate-700">{{ user.username }}</span>
+                            </p>
+                            <form action="{% url 'accounts:logout' %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="mobile-nav-link w-full text-left">Déconnexion</button>
+                            </form>
+                        </div>
+                    </details>
+                {% endwith %}
+            {% endif %}
         </div>
     </header>
 
-    <main class="main-content container">
+    <main id="main-content" class="site-container flex-1 py-8">
         {% if messages %}
-            <div class="messages">
+            <div class="mb-6 space-y-2" aria-live="polite">
                 {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                    <div class="alert alert-{{ message.tags }}" role="{% if message.tags == 'error' or message.tags == 'warning' %}alert{% else %}status{% endif %}">
+                        {{ message }}
+                    </div>
                 {% endfor %}
             </div>
         {% endif %}
+
+        {% block breadcrumb %}{% endblock %}
 
         {% block content %}
         {% endblock %}
     </main>
 
     <footer class="site-footer">
-        <div class="container">
-            <p>&copy; 2025 Inspection Manager. Tous droits réservés.</p>
+        <div class="site-container text-center text-sm text-slate-500">
+            <p>&copy; {% now "Y" %} Inspection Manager. Tous droits réservés.</p>
         </div>
     </footer>
 

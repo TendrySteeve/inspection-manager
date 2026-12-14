@@ -76,6 +76,10 @@ apps/*/tests/
 # Scripts
 scripts/
 
+# Node / Tailwind (le CSS compilé est versionné)
+node_modules/
+npm-debug.log*
+
 # Fichiers temporaires
 *.tmp
 *.temp

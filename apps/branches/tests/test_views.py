@@ -84,8 +84,8 @@ class BranchDetailViewTests(TestCase):
         response = self.client.get(self.detail_url)
         self.assertContains(response, 'Production')
         self.assertContains(response, 'Usine principale')
-        self.assertContains(response, 'Cree le')
-        self.assertContains(response, 'Modifie le')
+        self.assertContains(response, 'Créée le')
+        self.assertContains(response, 'Modifiée le')
 
     def test_branch_detail_404(self):
         """Une branche inexistante retourne 404."""

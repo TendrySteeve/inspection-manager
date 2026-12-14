@@ -5,118 +5,100 @@
     {% if object %}{% trans "Modifier la machine" %}{% else %}{% trans "Nouvelle machine" %}{% endif %}
 {% endblock %}
 
+{% block breadcrumb %}
+<nav aria-label="Fil d'Ariane">
+    <ol class="breadcrumb">
+        <li><a href="{% url 'dashboard:dashboard_index' %}">{% trans "Tableau de bord" %}</a></li>
+        <li><a href="{% url 'machines:machine_list' %}">{% trans "Machines" %}</a></li>
+        <li><span aria-current="page">{% if object %}{% trans "Modifier" %}{% else %}{% trans "Nouvelle machine" %}{% endif %}</span></li>
+    </ol>
+</nav>
+{% endblock %}
+
 {% block content %}
-<div class="container mx-auto px-4 py-6">
-    <div class="mb-6">
-        <h1 class="text-2xl font-bold text-gray-900">
-            {% if object %}{% trans "Modifier la machine" %}{% else %}{% trans "Nouvelle machine" %}{% endif %}
-        </h1>
-        <p class="text-gray-500 mt-1">
-            {% if object %}
-                {% trans "Modifiez les informations de la machine" %}
-            {% else %}
-                {% trans "Créez une nouvelle machine" %}
-            {% endif %}
-        </p>
+<div>
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">
+                {% if object %}{% trans "Modifier la machine" %}{% else %}{% trans "Nouvelle machine" %}{% endif %}
+            </h1>
+            <p class="page-subtitle">
+                {% if object %}
+                    {% trans "Modifiez les informations de la machine." %}
+                {% else %}
+                    {% trans "Enregistrez un nouvel équipement dans une branche." %}
+                {% endif %}
+            </p>
+        </div>
     </div>
 
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags }} mb-4">{{ message }}</div>
-        {% endfor %}
-    {% endif %}
-
-    <div class="card">
+    <div class="card max-w-2xl">
         <div class="card-body">
             <form method="post" novalidate>
                 {% csrf_token %}
 
                 {% if form.non_field_errors %}
-                    <div class="alert alert-error mb-4">
+                    <div class="alert alert-error mb-4" role="alert">
                         {% for error in form.non_field_errors %}
                             {{ error }}
                         {% endfor %}
                     </div>
                 {% endif %}
 
-                <div class="space-y-6">
-                    <!-- Nom -->
-                    <div>
-                        <label for="{{ form.name.id_for_label }}" class="form-label">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="form-group">
+                        <label for="{{ form.name.id_for_label }}" class="form-label{% if form.name.field.required %} required{% endif %}">
                             {{ form.name.label }}
-                            {% if form.name.field.required %}<span class="text-red-500 ml-1">*</span>{% endif %}
                         </label>
                         {{ form.name }}
-                        {% if form.name.help_text %}
-                            <p class="form-help-text mt-1">{{ form.name.help_text }}</p>
-                        {% endif %}
                         {% if form.name.errors %}
-                            <div class="form-error mt-1">
-                                {% for error in form.name.errors %}
-                                    {{ error }}
-                                {% endfor %}
+                            <div class="form-error" role="alert">
+                                {% for error in form.name.errors %}{{ error }}{% endfor %}
                             </div>
                         {% endif %}
                     </div>
 
-                    <!-- Référence -->
-                    <div>
-                        <label for="{{ form.reference.id_for_label }}" class="form-label">
+                    <div class="form-group">
+                        <label for="{{ form.reference.id_for_label }}" class="form-label{% if form.reference.field.required %} required{% endif %}">
                             {{ form.reference.label }}
-                            {% if form.reference.field.required %}<span class="text-red-500 ml-1">*</span>{% endif %}
                         </label>
                         {{ form.reference }}
                         {% if form.reference.help_text %}
-                            <p class="form-help-text mt-1">{{ form.reference.help_text }}</p>
+                            <p class="form-help">{{ form.reference.help_text }}</p>
                         {% endif %}
                         {% if form.reference.errors %}
-                            <div class="form-error mt-1">
-                                {% for error in form.reference.errors %}
-                                    {{ error }}
-                                {% endfor %}
-                            </div>
-                        {% endif %}
-                    </div>
-
-                    <!-- Branche -->
-                    <div>
-                        <label for="{{ form.branch.id_for_label }}" class="form-label">
-                            {{ form.branch.label }}
-                            {% if form.branch.field.required %}<span class="text-red-500 ml-1">*</span>{% endif %}
-                        </label>
-                        {{ form.branch }}
-                        {% if form.branch.help_text %}
-                            <p class="form-help-text mt-1">{{ form.branch.help_text }}</p>
-                        {% endif %}
-                        {% if form.branch.errors %}
-                            <div class="form-error mt-1">
-                                {% for error in form.branch.errors %}
-                                    {{ error }}
-                                {% endfor %}
-                            </div>
-                        {% endif %}
-                    </div>
-
-                    <!-- Description -->
-                    <div>
-                        <label for="{{ form.description.id_for_label }}" class="form-label">
-                            {{ form.description.label }}
-                        </label>
-                        {{ form.description }}
-                        {% if form.description.help_text %}
-                            <p class="form-help-text mt-1">{{ form.description.help_text }}</p>
-                        {% endif %}
-                        {% if form.description.errors %}
-                            <div class="form-error mt-1">
-                                {% for error in form.description.errors %}
-                                    {{ error }}
-                                {% endfor %}
+                            <div class="form-error" role="alert">
+                                {% for error in form.reference.errors %}{{ error }}{% endfor %}
                             </div>
                         {% endif %}
                     </div>
                 </div>
 
-                <div class="flex justify-end space-x-3 mt-6 pt-4 border-t border-gray-200">
+                <div class="form-group">
+                    <label for="{{ form.branch.id_for_label }}" class="form-label{% if form.branch.field.required %} required{% endif %}">
+                        {{ form.branch.label }}
+                    </label>
+                    {{ form.branch }}
+                    {% if form.branch.errors %}
+                        <div class="form-error" role="alert">
+                            {% for error in form.branch.errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.description.id_for_label }}" class="form-label">
+                        {{ form.description.label }}
+                    </label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                        <div class="form-error" role="alert">
+                            {% for error in form.description.errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="mt-6 flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-4">
                     <a href="{% url 'machines:machine_list' %}" class="btn btn-secondary">
                         {% trans "Annuler" %}
                     </a>

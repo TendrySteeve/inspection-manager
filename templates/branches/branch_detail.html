@@ -1,76 +1,91 @@
 {% extends "base.html" %}
 {% load i18n %}
 
-{% block title %}{{ branch.name }} - {% trans "Detail" %}{% endblock %}
+{% block title %}{{ branch.name }} - {% trans "Détail" %}{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="Fil d'Ariane">
+    <ol class="breadcrumb">
+        <li><a href="{% url 'dashboard:dashboard_index' %}">{% trans "Tableau de bord" %}</a></li>
+        <li><a href="{% url 'branches:branch_list' %}">{% trans "Branches" %}</a></li>
+        <li><span aria-current="page">{{ branch.name }}</span></li>
+    </ol>
+</nav>
+{% endblock %}
 
 {% block content %}
-<div class="container mx-auto px-4 py-6">
-    <div class="flex justify-between items-center mb-6">
+<div>
+    <div class="page-header">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900">{{ branch.name }}</h1>
-            <p class="text-gray-500 mt-1">{% trans "Detail de la branche" %}</p>
+            <h1 class="page-title">{{ branch.name }}</h1>
+            <p class="page-subtitle">{% trans "Détail de la branche" %}</p>
         </div>
-        <div class="flex space-x-2">
+        <div class="page-actions">
+            <a href="{% url 'branches:branch_update' branch.pk %}" class="btn btn-secondary">
+                {% trans "Modifier" %}
+            </a>
+            {% if user.is_superuser %}
+                <a href="{% url 'branches:branch_delete' branch.pk %}" class="btn btn-danger">
+                    {% trans "Supprimer" %}
+                </a>
+            {% endif %}
             <a href="{% url 'branches:branch_list' %}" class="btn btn-secondary">
-                {% trans "Retour a la liste" %}
+                {% trans "Retour à la liste" %}
             </a>
         </div>
     </div>
 
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags }} mb-4">{{ message }}</div>
-        {% endfor %}
-    {% endif %}
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Informations principales -->
+    <div class="detail-grid">
         <div class="card">
             <div class="card-header">
-                <h2 class="text-lg font-semibold">{% trans "Informations" %}</h2>
+                <h2 class="card-title">{% trans "Informations" %}</h2>
             </div>
             <div class="card-body">
                 <dl class="space-y-4">
                     <div>
-                        <dt class="text-sm font-medium text-gray-500">{% trans "Nom" %}</dt>
-                        <dd class="mt-1 text-sm text-gray-900">{{ branch.name }}</dd>
+                        <dt class="detail-label">{% trans "Nom" %}</dt>
+                        <dd class="detail-value">{{ branch.name }}</dd>
                     </div>
                     <div>
-                        <dt class="text-sm font-medium text-gray-500">{% trans "Description" %}</dt>
-                        <dd class="mt-1 text-sm text-gray-900">{{ branch.description|default:"&#8212;" }}</dd>
+                        <dt class="detail-label">{% trans "Description" %}</dt>
+                        <dd class="detail-value">{{ branch.description|default:"—" }}</dd>
                     </div>
                     <div>
-                        <dt class="text-sm font-medium text-gray-500">{% trans "Cree le" %}</dt>
-                        <dd class="mt-1 text-sm text-gray-900">{{ branch.created_at|date:"d/m/Y H:i" }}</dd>
+                        <dt class="detail-label">{% trans "Créée le" %}</dt>
+                        <dd class="detail-value">{{ branch.created_at|date:"d/m/Y H:i" }}</dd>
                     </div>
                     <div>
-                        <dt class="text-sm font-medium text-gray-500">{% trans "Modifie le" %}</dt>
-                        <dd class="mt-1 text-sm text-gray-900">{{ branch.updated_at|date:"d/m/Y H:i" }}</dd>
+                        <dt class="detail-label">{% trans "Modifiée le" %}</dt>
+                        <dd class="detail-value">{{ branch.updated_at|date:"d/m/Y H:i" }}</dd>
                     </div>
                 </dl>
             </div>
         </div>
 
-        <!-- Machines associees -->
         <div class="card">
             <div class="card-header">
-                <h2 class="text-lg font-semibold">{% trans "Machines associees" %}</h2>
+                <h2 class="card-title">{% trans "Machines associées" %}</h2>
+                <a href="{% url 'machines:machine_list' %}?branch={{ branch.pk }}" class="text-sm font-medium">
+                    {% trans "Tout voir" %}
+                </a>
             </div>
             <div class="card-body">
                 {% with machines=branch.machines.all %}
                     {% if machines %}
                         <ul class="space-y-2">
                             {% for machine in machines %}
-                                <li class="flex justify-between items-center p-2 bg-gray-50 rounded">
-                                    <span class="text-primary-600 font-medium">
+                                <li class="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2">
+                                    <a href="{{ machine.get_absolute_url }}" class="font-medium">
                                         {{ machine.name }}
-                                    </span>
-                                    <span class="text-sm text-gray-500">{{ machine.reference }}</span>
+                                    </a>
+                                    <span class="text-sm text-slate-500">{{ machine.reference }}</span>
                                 </li>
                             {% endfor %}
                         </ul>
                     {% else %}
-                        <p class="text-gray-500 text-center py-4">{% trans "Aucune machine associee a cette branche." %}</p>
+                        <p class="py-4 text-center text-sm text-slate-500">
+                            {% trans "Aucune machine associée à cette branche." %}
+                        </p>
                     {% endif %}
                 {% endwith %}
             </div>

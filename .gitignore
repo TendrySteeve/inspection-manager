@@ -67,3 +67,6 @@ dmypy.json
 
 # PyQt6
 *.pyc
+# Node / Tailwind
+node_modules/
+npm-debug.log*

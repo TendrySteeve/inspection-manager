@@ -1,0 +1,461 @@
+/* ==========================================================================
+   Inspection Manager — feuille d'entrée Tailwind
+   Générer le CSS final avec : npm run build:css
+   ========================================================================== */
+
+@import "tailwindcss";
+
+/* Fichiers analysés pour détecter les classes réellement utilisées. */
+@source "../../templates/**/*.html";
+@source "../../apps/**/*.py";
+
+/* Palette et typographie du projet. */
+@theme {
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+
+    --color-primary-50: #eff6ff;
+    --color-primary-100: #dbeafe;
+    --color-primary-200: #bfdbfe;
+    --color-primary-300: #93c5fd;
+    --color-primary-400: #60a5fa;
+    --color-primary-500: #3b82f6;
+    --color-primary-600: #2563eb;
+    --color-primary-700: #1d4ed8;
+    --color-primary-800: #1e40af;
+    --color-primary-900: #1e3a8a;
+}
+
+@layer base {
+    html {
+        @apply scroll-smooth;
+    }
+
+    body {
+        @apply min-h-screen bg-slate-50 text-slate-800 antialiased;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        @apply text-slate-900;
+    }
+
+    a {
+        @apply text-primary-600 transition-colors hover:text-primary-700;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-primary-500;
+    }
+}
+
+@layer components {
+    /* ---------------------------------------------------------------------
+       Structure et navigation
+       --------------------------------------------------------------------- */
+    .site-container {
+        @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    }
+
+    .site-header {
+        @apply sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur;
+    }
+
+    .site-title {
+        @apply text-lg font-bold tracking-tight text-slate-900 hover:text-primary-700;
+    }
+
+    .site-title span {
+        @apply text-primary-600;
+    }
+
+    .main-nav {
+        @apply hidden items-center gap-1 md:flex;
+    }
+
+    .nav-link {
+        @apply rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900;
+    }
+
+    .nav-link-active {
+        @apply bg-primary-50 text-primary-700 hover:bg-primary-50 hover:text-primary-700;
+    }
+
+    .user-menu {
+        @apply hidden items-center gap-3 md:flex;
+    }
+
+    .user-name {
+        @apply text-sm font-medium text-slate-700;
+    }
+
+    .mobile-nav {
+        @apply relative md:hidden;
+    }
+
+    .mobile-nav summary {
+        @apply list-none;
+    }
+
+    .mobile-nav summary::-webkit-details-marker {
+        @apply hidden;
+    }
+
+    .mobile-nav-panel {
+        @apply absolute right-0 top-[calc(100%+0.5rem)] z-50 w-60 rounded-xl border border-slate-200 bg-white p-2 shadow-lg;
+    }
+
+    .mobile-nav-link {
+        @apply block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900;
+    }
+
+    .mobile-nav-link-active {
+        @apply bg-primary-50 text-primary-700;
+    }
+
+    .site-footer {
+        @apply border-t border-slate-200 bg-white py-6;
+    }
+
+    .skip-link {
+        @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary-600 focus:px-4 focus:py-2 focus:text-white;
+    }
+
+    /* ---------------------------------------------------------------------
+       Boutons
+       --------------------------------------------------------------------- */
+    .btn {
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-transparent px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .btn-primary {
+        @apply bg-primary-600 text-white hover:bg-primary-700;
+    }
+
+    .btn-secondary {
+        @apply border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+    }
+
+    .btn-danger {
+        @apply bg-red-600 text-white hover:bg-red-700;
+    }
+
+    .btn-success {
+        @apply bg-green-600 text-white hover:bg-green-700;
+    }
+
+    .btn-link {
+        @apply bg-transparent px-2 py-1 text-primary-600 hover:text-primary-700 hover:underline;
+    }
+
+    .btn-ghost {
+        @apply text-slate-600 hover:bg-slate-100 hover:text-slate-900;
+    }
+
+    .btn-sm {
+        @apply px-3 py-1.5 text-xs;
+    }
+
+    .action-buttons {
+        @apply flex flex-wrap items-center gap-2;
+    }
+
+    /* ---------------------------------------------------------------------
+       Cartes et en-têtes de page
+       --------------------------------------------------------------------- */
+    .card {
+        @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+    }
+
+    .card-header {
+        @apply flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4;
+    }
+
+    .card-title {
+        @apply text-base font-semibold text-slate-900;
+    }
+
+    .card-body {
+        @apply p-5;
+    }
+
+    .page-header {
+        @apply mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between;
+    }
+
+    .page-title {
+        @apply text-2xl font-bold tracking-tight text-slate-900;
+    }
+
+    .page-subtitle {
+        @apply mt-1 text-sm text-slate-500;
+    }
+
+    .page-actions {
+        @apply flex flex-wrap items-center gap-2;
+    }
+
+    .stat-card {
+        @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md;
+    }
+
+    .stat-value {
+        @apply text-3xl font-bold text-slate-900;
+    }
+
+    .stat-label {
+        @apply mt-1 text-sm text-slate-500;
+    }
+
+    /* ---------------------------------------------------------------------
+       Formulaires
+       --------------------------------------------------------------------- */
+    .form-group {
+        @apply mb-4;
+    }
+
+    .form-label {
+        @apply mb-1.5 block text-sm font-medium text-slate-700;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea,
+    .form-control {
+        @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm transition focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-100;
+    }
+
+    .form-textarea {
+        @apply min-h-24 resize-y;
+    }
+
+    .form-select {
+        @apply pr-8;
+    }
+
+    .form-help,
+    .form-help-text {
+        @apply mt-1 block text-xs text-slate-500;
+    }
+
+    .form-error {
+        @apply mt-1 block text-xs font-medium text-red-600;
+    }
+
+    .required::after {
+        content: " *";
+        @apply text-red-600;
+    }
+
+    .filter-form {
+        @apply mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm;
+    }
+
+    .filter-grid {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+
+    .filter-actions {
+        @apply mt-4 flex flex-wrap gap-2 border-t border-slate-200 pt-4;
+    }
+
+    /* ---------------------------------------------------------------------
+       Tableaux
+       --------------------------------------------------------------------- */
+    .table-container {
+        @apply overflow-x-auto rounded-xl border border-slate-200 bg-white;
+    }
+
+    .table {
+        @apply w-full border-collapse text-sm;
+    }
+
+    .table th,
+    .table td {
+        @apply border-b border-slate-200 px-4 py-3 text-left align-middle;
+    }
+
+    .table th {
+        @apply whitespace-nowrap bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500;
+    }
+
+    .table tbody tr {
+        @apply transition-colors hover:bg-slate-50;
+    }
+
+    .table tbody tr:last-child td {
+        @apply border-b-0;
+    }
+
+    .table-striped tbody tr:nth-child(even) {
+        @apply bg-slate-50/60;
+    }
+
+    /* ---------------------------------------------------------------------
+       Badges et alertes
+       --------------------------------------------------------------------- */
+    .badge {
+        @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide;
+    }
+
+    .badge-low {
+        @apply bg-green-100 text-green-800;
+    }
+
+    .badge-medium {
+        @apply bg-amber-100 text-amber-800;
+    }
+
+    .badge-high {
+        @apply bg-orange-100 text-orange-800;
+    }
+
+    .badge-critical {
+        @apply bg-red-100 text-red-800;
+    }
+
+    .badge-success {
+        @apply bg-green-100 text-green-800;
+    }
+
+    .badge-warning {
+        @apply bg-amber-100 text-amber-800;
+    }
+
+    .badge-info {
+        @apply bg-blue-100 text-blue-800;
+    }
+
+    .badge-neutral {
+        @apply bg-slate-100 text-slate-700;
+    }
+
+    .alert {
+        @apply rounded-lg border px-4 py-3 text-sm font-medium;
+    }
+
+    .alert-success {
+        @apply border-green-200 bg-green-50 text-green-800;
+    }
+
+    .alert-error,
+    .alert-danger {
+        @apply border-red-200 bg-red-50 text-red-800;
+    }
+
+    .alert-warning {
+        @apply border-amber-200 bg-amber-50 text-amber-800;
+    }
+
+    .alert-info {
+        @apply border-blue-200 bg-blue-50 text-blue-800;
+    }
+
+    .alert-debug {
+        @apply border-slate-200 bg-slate-50 text-slate-700;
+    }
+
+    /* ---------------------------------------------------------------------
+       Détails, états vides, pagination, fil d'Ariane
+       --------------------------------------------------------------------- */
+    .detail-grid {
+        @apply grid gap-6 md:grid-cols-2;
+    }
+
+    .detail-item {
+        @apply rounded-xl border border-slate-200 bg-white p-5;
+    }
+
+    .detail-label {
+        @apply text-xs font-semibold uppercase tracking-wide text-slate-500;
+    }
+
+    .detail-value {
+        @apply mt-1 text-sm text-slate-900;
+    }
+
+    .empty-state {
+        @apply flex flex-col items-center justify-center px-6 py-16 text-center;
+    }
+
+    .empty-state-icon {
+        @apply mb-3 text-4xl opacity-40;
+    }
+
+    .pagination {
+        @apply mt-6 flex flex-wrap items-center justify-center gap-2;
+    }
+
+    .pagination a,
+    .pagination span {
+        @apply inline-flex min-w-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700;
+    }
+
+    .pagination .current {
+        @apply border-primary-600 bg-primary-600 text-white hover:bg-primary-600 hover:text-white;
+    }
+
+    .breadcrumb {
+        @apply mb-4 flex flex-wrap items-center gap-1 text-sm text-slate-500;
+    }
+
+    .breadcrumb a {
+        @apply text-slate-500 hover:text-primary-700;
+    }
+
+    .breadcrumb li + li::before {
+        content: "/";
+        @apply px-1 text-slate-300;
+    }
+
+    .breadcrumb [aria-current="page"] {
+        @apply font-medium text-slate-700;
+    }
+
+    /* ---------------------------------------------------------------------
+       Connexion et tableau de bord
+       --------------------------------------------------------------------- */
+    .auth-container {
+        @apply mx-auto mt-12 w-full max-w-md;
+    }
+
+    .kpi-card {
+        @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md;
+    }
+
+    .kpi-title {
+        @apply text-sm font-medium text-slate-500;
+    }
+
+    .kpi-value {
+        @apply mt-1 text-3xl font-bold text-slate-900;
+    }
+
+    .kpi-icon {
+        @apply flex h-12 w-12 items-center justify-center rounded-lg;
+    }
+
+    .kpi-icon-blue {
+        @apply bg-blue-100 text-blue-600;
+    }
+
+    .kpi-icon-red {
+        @apply bg-red-100 text-red-600;
+    }
+
+    .kpi-icon-green {
+        @apply bg-green-100 text-green-600;
+    }
+
+    .kpi-icon-purple {
+        @apply bg-purple-100 text-purple-600;
+    }
+
+    .chart-container {
+        @apply relative h-64 w-full;
+    }
+}

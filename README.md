@@ -169,6 +169,7 @@ L'objectif final est de faciliter le suivi des équipements et de fournir aux re
 - Un navigateur web récent
 - PostgreSQL (via Docker) ou SQLite (développement local)
 - Docker et Docker Compose (recommandé)
+- Node.js 20 ou supérieur (uniquement pour reconstruire le CSS Tailwind)
 
 ### 11.2 Installation en mode développement (Docker - recommandé)
 
@@ -453,3 +454,22 @@ L'application suit l'organisation MVT de Django :
 6. **Templates** : génère les pages HTML renvoyées au navigateur.
 
 Les dépendances doivent rester organisées afin de limiter le couplage entre les applications. Les traitements métier ne doivent pas être inutilement concentrés dans les vues, et les règles d'accès aux données doivent rester cohérentes avec les modèles et les services concernés.
+
+### 12.4 Interface et Tailwind CSS
+
+L'interface utilise Tailwind CSS. Le CSS compilé (`static/css/app.css`) est versionné afin que Docker et la production n'aient pas besoin de Node.js.
+
+```bash
+# Installer les dépendances front (une seule fois)
+npm ci
+
+# Reconstruire le CSS après une modification des templates ou des classes
+npm run build:css
+
+# Mode développement avec reconstruction automatique
+npm run watch:css
+```
+
+Le fichier source est `static/css/input.css` : il contient le thème du projet (couleurs, composants `.btn`, `.card`, `.form-input`, etc.) et les directives Tailwind. Les templates et les widgets Python sont scannés automatiquement pour ne conserver que les classes utilisées.
+
+Après toute modification de template, reconstruire `app.css` et versionner le résultat.
