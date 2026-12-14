@@ -76,7 +76,7 @@
     }
 
     .nav-link {
-        @apply rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900;
+        @apply rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2;
     }
 
     .nav-link-active {
@@ -127,7 +127,7 @@
        Boutons
        --------------------------------------------------------------------- */
     .btn {
-        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-transparent px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-transparent px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
     }
 
     .btn-primary {
@@ -263,6 +263,86 @@
         @apply mt-4 flex flex-wrap gap-2 border-t border-slate-200 pt-4;
     }
 
+    /* Panneau de filtres repliable (sans JavaScript). */
+    .filter-panel {
+        @apply mb-4 rounded-xl border border-slate-200 bg-white shadow-sm;
+    }
+
+    .filter-panel-summary {
+        @apply flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-sm font-semibold text-slate-700 transition-colors hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500;
+    }
+
+    .filter-panel-summary::-webkit-details-marker {
+        @apply hidden;
+    }
+
+    .filter-panel-chevron {
+        @apply text-slate-400 transition-transform;
+    }
+
+    .filter-panel[open] .filter-panel-chevron {
+        @apply rotate-180;
+    }
+
+    .filter-panel-body {
+        @apply border-t border-slate-200 p-5;
+    }
+
+    /* Filtres actifs sous forme de pastilles retirables. */
+    .filter-chips {
+        @apply mb-6 flex flex-wrap items-center gap-2;
+    }
+
+    .filter-chip {
+        @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-sm transition-colors hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2;
+    }
+
+    .filter-chip-label {
+        @apply text-slate-400;
+    }
+
+    .filter-chip-remove {
+        @apply text-slate-400 transition-colors;
+    }
+
+    .filter-chip:hover .filter-chip-remove {
+        @apply text-primary-600;
+    }
+
+    .filter-chip-reset {
+        @apply border-transparent bg-slate-100 text-slate-600 hover:border-transparent hover:bg-slate-200 hover:text-slate-800;
+    }
+
+    /* En-têtes de colonnes triables. */
+    .sort-link {
+        @apply inline-flex items-center gap-1 text-left text-inherit transition-colors hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2;
+    }
+
+    .sort-link-active {
+        @apply text-primary-700;
+    }
+
+    .sort-indicator {
+        @apply text-[0.65rem] leading-none text-slate-300;
+    }
+
+    .sort-link-active .sort-indicator {
+        @apply text-primary-500;
+    }
+
+    /* Listes en cartes pour les petits écrans. */
+    .mobile-list {
+        @apply divide-y divide-slate-200 md:hidden;
+    }
+
+    .mobile-list-item {
+        @apply space-y-3 p-4;
+    }
+
+    .mobile-list-actions {
+        @apply flex flex-wrap items-center gap-1;
+    }
+
     /* ---------------------------------------------------------------------
        Tableaux
        --------------------------------------------------------------------- */
@@ -392,7 +472,7 @@
 
     .pagination a,
     .pagination span {
-        @apply inline-flex min-w-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700;
+        @apply inline-flex min-w-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2;
     }
 
     .pagination .current {
@@ -457,5 +537,20 @@
 
     .chart-container {
         @apply relative h-64 w-full;
+    }
+}
+
+/* Respecter la préférence système de réduction des animations. */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 }
