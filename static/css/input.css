@@ -72,7 +72,7 @@
     }
 
     .main-nav {
-        @apply hidden items-center gap-1 md:flex;
+        @apply hidden items-center gap-1 lg:flex;
     }
 
     .nav-link {
@@ -84,7 +84,7 @@
     }
 
     .user-menu {
-        @apply hidden items-center gap-3 md:flex;
+        @apply hidden items-center gap-3 lg:flex;
     }
 
     .user-name {
@@ -92,7 +92,7 @@
     }
 
     .mobile-nav {
-        @apply relative md:hidden;
+        @apply relative lg:hidden;
     }
 
     .mobile-nav summary {

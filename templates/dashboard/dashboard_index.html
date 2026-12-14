@@ -281,6 +281,8 @@
 {{ top_machines|json_script:"chart-top-machines-data" }}
 {{ inspections_by_month|json_script:"chart-monthly-data" }}
 {{ intervention_time_stats.by_criticality|json_script:"chart-intervention-data" }}
+{% trans "Nombre d'inspections" as inspections_count_label %}
+{% trans "Nombre d'anomalies" as anomalies_count_label %}
 
 <!-- Script d'initialisation des graphiques -->
 <script>
@@ -337,7 +339,7 @@ document.addEventListener('DOMContentLoaded', function() {
             data: {
                 labels: branchData.map(d => d.branch_name),
                 datasets: [{
-                    label: '{% trans "Nombre d\'inspections" %}',
+                    label: '{{ inspections_count_label|escapejs }}',
                     data: branchData.map(d => d.count),
                     backgroundColor: '#3b82f6',
                     borderRadius: 4
@@ -349,7 +351,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 indexAxis: 'y',
                 plugins: { legend: { display: false } },
                 scales: {
-                    x: { beginAtZero: true, title: { display: true, text: '{% trans "Nombre d\'inspections" %}' } }
+                    x: { beginAtZero: true, title: { display: true, text: '{{ inspections_count_label|escapejs }}' } }
                 }
             }
         });
@@ -363,7 +365,7 @@ document.addEventListener('DOMContentLoaded', function() {
             data: {
                 labels: topMachinesData.map(d => d.machine_name),
                 datasets: [{
-                    label: '{% trans "Nombre d\'anomalies" %}',
+                    label: '{{ anomalies_count_label|escapejs }}',
                     data: topMachinesData.map(d => d.anomaly_count),
                     backgroundColor: '#ef4444',
                     borderRadius: 4
@@ -375,7 +377,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 indexAxis: 'y',
                 plugins: { legend: { display: false } },
                 scales: {
-                    x: { beginAtZero: true, title: { display: true, text: '{% trans "Nombre d\'anomalies" %}' } }
+                    x: { beginAtZero: true, title: { display: true, text: '{{ anomalies_count_label|escapejs }}' } }
                 }
             }
         });
