@@ -61,6 +61,12 @@ class MachineListViewTests(TestCase):
         self.assertLess(content.index('Chariot élévateur'), content.index('Presse hydraulique'))
         self.assertLess(content.index('Presse hydraulique'), content.index('Tour CNC'))
 
+    def test_machine_list_hides_delete_for_regular_user(self):
+        """Le lien de suppression n'est pas affiché aux utilisateurs standard."""
+        response = self.client.get(self.list_url)
+        delete_url = reverse('machines:machine_delete', kwargs={'pk': self.machine1.pk})
+        self.assertNotContains(response, delete_url)
+
     def test_machine_list_filter_by_branch(self):
         """Filtre par branche."""
         response = self.client.get(self.list_url, {'branch': self.branch1.pk})
@@ -287,6 +293,47 @@ class MachineUpdateViewTests(TestCase):
         self.client.logout()
         response = self.client.get(self.update_url)
         self.assertRedirects(response, f'{reverse("accounts:login")}?next={self.update_url}')
+
+
+class MachineDeleteViewTests(TestCase):
+    """Tests pour la vue de suppression d'une machine."""
+
+    def setUp(self):
+        self.client = Client()
+        self.user = User.objects.create_user(username='testuser', password='testpass123')
+        self.superuser = User.objects.create_superuser(username='admin', password='testpass123')
+        self.branch = Branch.objects.create(name='Production')
+        self.machine = Machine.objects.create(
+            name='A Supprimer', reference='MCH-999', branch=self.branch
+        )
+        self.delete_url = reverse('machines:machine_delete', kwargs={'pk': self.machine.pk})
+
+    def test_machine_delete_get_superuser(self):
+        """La confirmation de suppression est accessible à un administrateur."""
+        self.client.force_login(self.superuser)
+        response = self.client.get(self.delete_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'machines/machine_confirm_delete.html')
+        self.assertContains(response, 'A Supprimer')
+
+    def test_machine_delete_success_superuser(self):
+        """Un administrateur peut supprimer une machine."""
+        self.client.force_login(self.superuser)
+        machine_pk = self.machine.pk
+        response = self.client.post(self.delete_url)
+        self.assertRedirects(response, reverse('machines:machine_list'))
+        self.assertFalse(Machine.objects.filter(pk=machine_pk).exists())
+
+    def test_machine_delete_regular_user_forbidden(self):
+        """Un utilisateur standard ne peut pas supprimer une machine."""
+        self.client.force_login(self.user)
+        response = self.client.get(self.delete_url)
+        self.assertEqual(response.status_code, 403)
+
+    def test_machine_delete_anonymous_redirect(self):
+        """Utilisateur anonyme redirigé vers login."""
+        response = self.client.get(self.delete_url)
+        self.assertRedirects(response, f'{reverse("accounts:login")}?next={self.delete_url}')
 
 
 class MachineSelectorTests(TestCase):

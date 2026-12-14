@@ -9,7 +9,7 @@ from django.http import HttpResponseRedirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from apps.core.permissions import AuthenticatedReadWriteMixin
+from apps.core.permissions import AuthenticatedReadWriteMixin, DeletePermissionMixin
 from apps.machines.forms import MachineCreateForm, MachineUpdateForm
 from apps.machines.models import Machine
 from apps.machines.selectors import machine_get, machine_list
@@ -112,7 +112,7 @@ class MachineUpdateView(LoginRequiredMixin, AuthenticatedReadWriteMixin, UpdateV
             return self.form_invalid(form)
 
 
-class MachineDeleteView(LoginRequiredMixin, AuthenticatedReadWriteMixin, DeleteView):
+class MachineDeleteView(LoginRequiredMixin, DeletePermissionMixin, DeleteView):
     """Supprime une machine."""
 
     model = Machine

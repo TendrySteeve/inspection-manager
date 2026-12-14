@@ -46,6 +46,12 @@ class BranchListViewTests(TestCase):
         self.assertLess(content.index('Logistique'), content.index('Maintenance'))
         self.assertLess(content.index('Maintenance'), content.index('Production'))
 
+    def test_branch_list_hides_delete_for_regular_user(self):
+        """Le lien de suppression n'est pas affiché aux utilisateurs standard."""
+        response = self.client.get(self.list_url)
+        delete_url = reverse('branches:branch_delete', kwargs={'pk': self.branch1.pk})
+        self.assertNotContains(response, delete_url)
+
     def test_branch_list_pagination(self):
         """La pagination fonctionne."""
         # Créer plus de 20 branches (paginate_by = 20)
@@ -215,6 +221,44 @@ class BranchUpdateViewTests(TestCase):
         self.client.logout()
         response = self.client.get(self.update_url)
         self.assertRedirects(response, f'{reverse("accounts:login")}?next={self.update_url}')
+
+
+class BranchDeleteViewTests(TestCase):
+    """Tests pour la vue de suppression d'une branche."""
+
+    def setUp(self):
+        self.client = Client()
+        self.user = User.objects.create_user(username='testuser', password='testpass123')
+        self.superuser = User.objects.create_superuser(username='admin', password='testpass123')
+        self.branch = Branch.objects.create(name='A Supprimer')
+        self.delete_url = reverse('branches:branch_delete', kwargs={'pk': self.branch.pk})
+
+    def test_branch_delete_get_superuser(self):
+        """La confirmation de suppression est accessible à un administrateur."""
+        self.client.force_login(self.superuser)
+        response = self.client.get(self.delete_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'branches/branch_confirm_delete.html')
+        self.assertContains(response, 'A Supprimer')
+
+    def test_branch_delete_success_superuser(self):
+        """Un administrateur peut supprimer une branche."""
+        self.client.force_login(self.superuser)
+        branch_pk = self.branch.pk
+        response = self.client.post(self.delete_url)
+        self.assertRedirects(response, reverse('branches:branch_list'))
+        self.assertFalse(Branch.objects.filter(pk=branch_pk).exists())
+
+    def test_branch_delete_regular_user_forbidden(self):
+        """Un utilisateur standard ne peut pas supprimer une branche."""
+        self.client.force_login(self.user)
+        response = self.client.get(self.delete_url)
+        self.assertEqual(response.status_code, 403)
+
+    def test_branch_delete_anonymous_redirect(self):
+        """Utilisateur anonyme redirigé vers login."""
+        response = self.client.get(self.delete_url)
+        self.assertRedirects(response, f'{reverse("accounts:login")}?next={self.delete_url}')
 
 
 class BranchSelectorTests(TestCase):

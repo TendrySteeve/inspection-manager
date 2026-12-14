@@ -9,7 +9,7 @@ from django.http import HttpResponse, HttpResponseRedirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView, View
 
-from apps.core.permissions import AuthenticatedReadWriteMixin
+from apps.core.permissions import AuthenticatedReadWriteMixin, DeletePermissionMixin
 from apps.inspections.export import export_inspections_to_excel
 from apps.inspections.forms import InspectionCreateForm, InspectionUpdateForm
 from apps.inspections.models import Inspection
@@ -145,7 +145,7 @@ class InspectionUpdateView(LoginRequiredMixin, AuthenticatedReadWriteMixin, Upda
             return self.form_invalid(form)
 
 
-class InspectionDeleteView(LoginRequiredMixin, AuthenticatedReadWriteMixin, DeleteView):
+class InspectionDeleteView(LoginRequiredMixin, DeletePermissionMixin, DeleteView):
     """Supprime une inspection."""
 
     model = Inspection

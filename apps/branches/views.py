@@ -13,7 +13,7 @@ from apps.branches.forms import BranchCreateForm, BranchUpdateForm
 from apps.branches.models import Branch
 from apps.branches.selectors import branch_get, branch_list
 from apps.branches.services import create_branch, delete_branch, update_branch
-from apps.core.permissions import AuthenticatedReadWriteMixin
+from apps.core.permissions import AuthenticatedReadWriteMixin, DeletePermissionMixin
 
 
 class BranchListView(LoginRequiredMixin, AuthenticatedReadWriteMixin, ListView):
@@ -92,7 +92,7 @@ class BranchUpdateView(LoginRequiredMixin, AuthenticatedReadWriteMixin, UpdateVi
             return self.form_invalid(form)
 
 
-class BranchDeleteView(LoginRequiredMixin, AuthenticatedReadWriteMixin, DeleteView):
+class BranchDeleteView(LoginRequiredMixin, DeletePermissionMixin, DeleteView):
     """Supprime une branche."""
 
     model = Branch

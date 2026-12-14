@@ -82,6 +82,12 @@ class InspectionListViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'inspections/inspection_list.html')
 
+    def test_inspection_list_hides_delete_for_regular_user(self):
+        """Le lien de suppression n'est pas affiché aux utilisateurs standard."""
+        response = self.client.get(self.list_url)
+        delete_url = reverse('inspections:inspection_delete', kwargs={'pk': self.inspection1.pk})
+        self.assertNotContains(response, delete_url)
+
     def test_inspection_list_contains_inspections(self):
         """La liste affiche les inspections créées."""
         response = self.client.get(self.list_url)
@@ -496,7 +502,8 @@ class InspectionDeleteViewTests(TestCase):
     def setUp(self):
         self.client = Client()
         self.user = User.objects.create_user(username='testuser', password='testpass123')
-        self.client.force_login(self.user)
+        self.superuser = User.objects.create_superuser(username='admin', password='testpass123')
+        self.client.force_login(self.superuser)
         self.branch = Branch.objects.create(name='Production')
         self.machine = Machine.objects.create(
             name='Tour CNC', reference='MCH-001', branch=self.branch
@@ -527,6 +534,12 @@ class InspectionDeleteViewTests(TestCase):
         response = self.client.post(self.delete_url)
         self.assertRedirects(response, reverse('inspections:inspection_list'))
         self.assertFalse(Inspection.objects.filter(pk=inspection_pk).exists())
+
+    def test_inspection_delete_regular_user_forbidden(self):
+        """Un utilisateur standard ne peut pas supprimer une inspection."""
+        self.client.force_login(self.user)
+        response = self.client.get(self.delete_url)
+        self.assertEqual(response.status_code, 403)
 
     def test_inspection_delete_404(self):
         """Suppression d'une inspection inexistante retourne 404."""
